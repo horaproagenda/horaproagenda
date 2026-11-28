@@ -5,7 +5,7 @@
 - [x] Validar cancelamento e confirmação em celular e computador com operação simulada, sem excluir registros reais; 1.092 testes locais passaram
 
 ## Exclusões definitivas — revisão de todos os módulos
-- [ ] Aplicar pendências no banco e verificar exclusão de produtos autenticada — em 26/11/2026, duas tentativas de leitura falharam por indisponibilidade do pooler; as seis verificações locais de produtos passaram, mas não comprovam o estado do banco
+- [x] Aplicar pendências no banco e verificar exclusão de produtos — 28/11/2026: banco respondeu; regra de exclusão, nome guardado do produto e vínculo que se desfaz sozinho confirmados; 6 testes passaram
 - [x] Levantar botões de exclusão, arquivos órfãos, erros ignorados e chaves de cache
 - [ ] Validar/aplicar operações atômicas de caixa, boletos, serviços, agenda e exclusão em massa — Supabase indisponível
 - [ ] Aplicar exclusão de consumo manual, etapas de kit e auditoria correspondente — Supabase indisponível

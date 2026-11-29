@@ -31,6 +31,7 @@ type Kind =
   | 'renewal_reminder'
   | 'trial_charge_reminder'
   | 'grace_ending_reminder'
+  | 'account_purge_warning'
 
 
 interface Props {
@@ -179,6 +180,15 @@ const COPY: Record<Kind, { title: string; intro: (p: Props) => string; detail?: 
       'Administrador: atualize a forma de pagamento agora em Assinatura → Gerenciar assinatura. '
       + 'Após o fim da carência, o acesso de todos os usuários da conta será suspenso automaticamente.',
   },
+  account_purge_warning: {
+    title: 'Seus dados serão apagados',
+    intro: (p) =>
+      `Sua conta está sem pagamento há quase 3 meses. Em ${p.daysLeft ?? 0} dia(s)`
+      + `${p.dueDate ? `, no dia ${p.dueDate}` : ''}, todos os dados da conta serão apagados definitivamente.`,
+    detail: () =>
+      'Isso inclui clientes, agenda, financeiro, produtos, documentos, fotos e os acessos da equipe. A exclusão não tem volta. '
+      + 'Para manter seus dados, regularize o pagamento em Assinatura → Gerenciar assinatura.',
+  },
 }
 
 
@@ -191,6 +201,7 @@ const PAYMENT_KINDS = new Set<Kind>([
   'renewal_reminder',
   'trial_charge_reminder',
   'grace_ending_reminder',
+  'account_purge_warning',
 ])
 
 

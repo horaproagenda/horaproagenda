@@ -6004,6 +6004,42 @@ export type Database = {
           },
         ]
       }
+      storage_cleanup_jobs: {
+        Row: {
+          attempts: number
+          bucket: string
+          created_at: string
+          id: string
+          last_error: string | null
+          path: string
+          source_table: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          bucket: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          path: string
+          source_table?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          bucket?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          path?: string
+          source_table?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       supabase_migrations: {
         Row: {
           applied_by: string | null
@@ -7021,6 +7057,10 @@ export type Database = {
         Args: never
         Returns: number
       }
+      bulk_delete_items: {
+        Args: { _entity: string; _ids: string[] }
+        Returns: Json
+      }
       can_access_appointment: {
         Args: { _appointment_id: string }
         Returns: boolean
@@ -7287,6 +7327,10 @@ export type Database = {
         Args: { _appointment_id: string }
         Returns: Json
       }
+      delete_cash_register_full: {
+        Args: { _register_id: string }
+        Returns: Json
+      }
       delete_client_registration_only: {
         Args: { _client_id: string }
         Returns: undefined
@@ -7295,12 +7339,17 @@ export type Database = {
         Args: { _package_id: string }
         Returns: Json
       }
+      delete_financial_entry_full: {
+        Args: { _entry_id: string }
+        Returns: Json
+      }
       delete_kit_appointments: {
         Args: { p_appointment_id: string; p_reason?: string; p_scope: string }
         Returns: Json
       }
       delete_product_purchase: { Args: { p_id: string }; Returns: Json }
       delete_product_safe: { Args: { p_id: string }; Returns: Json }
+      delete_service_full: { Args: { _service_id: string }; Returns: Json }
       enforce_temp_password_column_privileges: {
         Args: never
         Returns: undefined
@@ -7707,6 +7756,10 @@ export type Database = {
       professional_share_flag: {
         Args: { _module: string; _owner: string }
         Returns: boolean
+      }
+      purge_audit_for_deleted: {
+        Args: { _ids: string[]; _table: string }
+        Returns: undefined
       }
       purge_inactive_client_package_artifacts: {
         Args: { _account_owner_id?: string; _client_id?: string }

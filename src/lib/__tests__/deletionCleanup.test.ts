@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { deleteCashRegisterDefinitively, deleteClientAsset, invalidateAfterPurge, removeStorageFiles, removeDeletedClientFromCache } from '../deletionCleanup';
 
-const mocks = vi.hoisted(() => ({ from: vi.fn(), storage: vi.fn() }));
+const mocks = vi.hoisted(() => ({ from: vi.fn(), storage: vi.fn(), rpc: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   from: mocks.from,
+  rpc: mocks.rpc,
   storage: { from: () => ({ remove: mocks.storage }) },
 } }));
 
@@ -50,16 +51,16 @@ describe('exclusão com respostas verificadas', () => {
     expect(mocks.storage).not.toHaveBeenCalled();
   });
 
-  it('erro na remoção das transações interrompe a exclusão do caixa', async () => {
-    mocks.from.mockReturnValue({ delete: () => ({ eq: async () => ({ error: new Error('Negado') }) }) });
-    await expect(deleteCashRegisterDefinitively('register-1')).rejects.toThrow('Negado');
-    expect(mocks.from.mock.calls).toEqual([['cash_transactions']]);
+  it('caixa é apagado numa única operação do banco', async () => {
+    mocks.rpc.mockResolvedValue({ data: { deleted: true }, error: null });
+    await deleteCashRegisterDefinitively('register-1');
+    expect(mocks.rpc).toHaveBeenCalledWith('delete_cash_register_full', { _register_id: 'register-1' });
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 
-  it('caixa que não foi apagado retorna erro, mesmo sem erro de conexão', async () => {
-    mocks.from.mockReturnValueOnce({ delete: () => ({ eq: async () => ({ error: null }) }) });
-    mocks.from.mockReturnValueOnce({ delete: () => ({ eq: () => ({ select: async () => ({ error: null, data: [] }) }) }) });
-    await expect(deleteCashRegisterDefinitively('register-1')).rejects.toThrow();
+  it('recusa do banco interrompe a exclusão do caixa', async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: new Error('Negado') });
+    await expect(deleteCashRegisterDefinitively('register-1')).rejects.toThrow('Negado');
   });
 
   it('invalida as listas reais de produto, financeiro e arquivos', async () => {

@@ -4,6 +4,9 @@ import { ptBR } from 'date-fns/locale';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
+import { BulkItemCheckbox, BulkSelectToggle } from '@/components/BulkSelectControls';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { formatCurrency } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
@@ -98,6 +101,9 @@ export function CashRegisterHistory({ closedRegisters, isLoading }: CashRegister
       return dateMatch || notesMatch;
     });
   }, [closedRegisters, searchTerm]);
+  const [selecting, setSelecting] = useState(false);
+  const selection = useBulkSelection(filteredRegisters.map(r => r.id));
+  const selectedRegisterItems = filteredRegisters.filter(r => selection.isSelected(r.id)).map(r => ({ id: r.id, name: `Caixa #${(r as any).register_number || '?'} — ${format(parseISO(r.opened_at), 'dd/MM/yyyy', { locale: ptBR })}` }));
 
   const handleOpenEdit = (register: CashRegister) => {
     setSelectedRegister(register);
@@ -193,6 +199,12 @@ export function CashRegisterHistory({ closedRegisters, isLoading }: CashRegister
               className="pl-9"
             />
           </div>
+          <div className="flex justify-end">
+            <BulkSelectToggle active={selecting} onActiveChange={v => { setSelecting(v); if (!v) selection.clear(); }} allSelected={selection.allSelected} onToggleAll={selection.toggleAll} total={filteredRegisters.length} />
+          </div>
+          {selecting && <BulkDeleteBar entity="cash_register" noun="caixas" items={selectedRegisterItems} onClear={selection.clear}
+            removed={['Caixa, todas as entradas, saídas e movimentos registrados nele']}
+            preserved={['Lançamentos do financeiro e pagamentos dos atendimentos']} />}
           {filteredRegisters.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
@@ -208,6 +220,7 @@ export function CashRegisterHistory({ closedRegisters, isLoading }: CashRegister
                     className="border rounded-lg px-4"
                   >
                     <div className="flex items-center">
+                      {selecting && <BulkItemCheckbox checked={selection.isSelected(register.id)} onToggle={() => selection.toggle(register.id)} label={`caixa ${(register as any).register_number || ''}`} />}
                       <AccordionTrigger className="hover:no-underline py-3 flex-1">
                         <div className="flex items-center justify-between w-full pr-4">
                           <div className="flex items-center gap-3">

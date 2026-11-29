@@ -58,6 +58,7 @@ import { AbsenceManagementPanel } from '@/components/agenda/AbsenceManagementPan
 import { MobileAgendaList } from '@/components/agenda/MobileAgendaList';
 import { MobileAgendaHeader, type MobileViewType } from '@/components/agenda/MobileAgendaHeader';
 import { Button } from '@/components/ui/button';
+import { AgendaBulkDeleteDialog } from '@/components/agenda/AgendaBulkDeleteDialog';
 import {
   Select,
   SelectContent,
@@ -2059,6 +2060,10 @@ const Agenda = () => {
             </div>
           </div>
         ) : (
+          <>
+          {(viewType === 'day' || viewType === 'professional') && <div className="mb-2 flex justify-end">
+            <AgendaBulkDeleteDialog date={selectedDate} appointments={displayedForSelectedDate as any} getTitle={apt => getAppointmentDisplayInfo(apt).title} />
+          </div>}
           <AnimatePresence mode="wait">
             <motion.div
               key={viewType}
@@ -2074,6 +2079,7 @@ const Agenda = () => {
               {viewType === 'professional' && renderProfessionalView()}
             </motion.div>
           </AnimatePresence>
+          </>
         )}
 
         {/* Summary Stats - All Views */}

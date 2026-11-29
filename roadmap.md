@@ -7,9 +7,11 @@
 ## Exclusões definitivas — revisão de todos os módulos
 - [x] Aplicar pendências no banco e verificar exclusão de produtos — 28/11/2026: banco respondeu; regra de exclusão, nome guardado do produto e vínculo que se desfaz sozinho confirmados; 6 testes passaram
 - [x] Levantar botões de exclusão, arquivos órfãos, erros ignorados e chaves de cache
-- [ ] Validar/aplicar operações atômicas de caixa, boletos, serviços, agenda e exclusão em massa — Supabase indisponível
+- [x] Operações completas de caixa, serviços e contas no banco; exclusão em lote em Agenda, Clientes, Produtos, Serviços, Caixa, Contas a Pagar e Boletos (29/11/2026)
+- [ ] Boletos: exclusão ainda roda parcela a parcela pelo aplicativo (redistribuição de valores) — mover para o banco
 - [ ] Aplicar exclusão de consumo manual, etapas de kit e auditoria correspondente — Supabase indisponível
-- [ ] Concluir limpeza durável de arquivos de clientes/contas, referências compartilhadas e reconciliação diária — exige banco disponível
+- [x] Fila de limpeza de arquivos de clientes/contas com revisão diária (29/11/2026)
+- [ ] 32 arquivos antigos sem dono (23 fotos, 9 documentos) — aguardando confirmação da usuária para apagar
 - [ ] Testar exclusões autenticadas com dados descartáveis e sincronização entre aparelhos — exige banco de teste disponível
 - [x] Corrigir respostas ignoradas, atalhos da agenda, exclusão de boletos avulsos e chaves de cache
 - [x] Adicionar regressões de respostas, arquivos e atualização das listas; suíte completa com 1.087 testes passou antes do teste adicional de cache

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { processStorageCleanup } from "../_shared/storageCleanup.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -85,6 +86,16 @@ serve(async (req) => {
       return json({ error: "Não foi possível registrar o bloqueio. Tente novamente." }, 500);
     }
 
+    // Dados da conta (clientes, fotos, documentos...) apagados antes do usuário; arquivos entram na fila.
+    const { data: ownerRow } = await admin.from("profiles").select("account_owner_id").eq("id", userId).maybeSingle();
+    if (!ownerRow?.account_owner_id || ownerRow.account_owner_id === userId) {
+      const { error: purgeErr } = await admin.rpc("super_admin_purge_owner_data", { _owner_user_id: userId });
+      if (purgeErr) {
+        console.error("delete-my-account purge error:", purgeErr);
+        return json({ error: "Não foi possível apagar os dados da conta. Tente novamente." }, 500);
+      }
+    }
+
     // Tabelas espelho (a maioria dos dados é apagada em cascata pelas FKs)
     await admin.from("trial_registrations").delete().eq("user_id", userId);
     await admin.from("user_roles").delete().eq("user_id", userId);
@@ -97,7 +108,8 @@ serve(async (req) => {
       return json({ error: delError.message || "Erro ao excluir usuário." }, 500);
     }
 
-    return json({ success: true });
+    const cleanup = await processStorageCleanup(admin).catch((e) => { console.error("storage cleanup", e); return null; });
+    return json({ success: true, cleanup });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("delete-my-account error:", msg);

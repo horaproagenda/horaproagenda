@@ -1,0 +1,1 @@
+REVOKE ALL ON public.storage_cleanup_jobs FROM anon, authenticated, PUBLIC;

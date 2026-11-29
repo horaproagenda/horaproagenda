@@ -34,3 +34,5 @@
 - Bulk deletion goes through bulk_delete_items (invoker RLS, per-item subtransactions reusing the single-item cascade RPCs) so one blocked item never aborts the rest and rules match single deletes.
 - Client file removal is queued by AFTER DELETE triggers into storage_cleanup_jobs and drained by process-storage-cleanup (after deletes and daily cron), so every path including account purge frees Storage without trusting browser paths.
 - Shared deletion cleanup checks Storage/delete responses and invalidates dependent queries; account-wide file deletion must await a server-authorized durable cleanup job, because deleting the client first invalidates client-based Storage permissions.
+
+- Daily orphan cleanup runs purge_orphan_rows() from process-storage-cleanup (service_role only), so leftovers of deleted items never accumulate.

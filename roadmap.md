@@ -92,3 +92,8 @@
 ## Valores com desconto
 - [x] Perfil do cliente e Pacotes vendidos mostram valor integral, desconto e valor pago
 - [x] Corrigido pacote de Túlio Rodrigues Mendonça (2.200 / 400 / 1.800)
+
+## Pendente (banco indisponível em 29/11/2026)
+- Aplicar migração: `purge_audit_for_deleted` sem SQL dinâmico (falha de segurança) + `purge_orphan_rows()` (só service_role).
+- Apagar os 96 produtos desativados via `bulk_delete_items('product', ids)` e contar o que sobrou.
+- Publicar `process-storage-cleanup` (já chama `purge_orphan_rows`).

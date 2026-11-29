@@ -386,7 +386,7 @@ export function CashRegisterPanel() {
     if (!currentOpenRegister) return;
 
     try {
-      // Caminho legado com todas as respostas verificadas; transação no banco pendente.
+      // Caixa, movimentos e entradas apagados numa única transação no banco.
       await deleteCashRegisterDefinitively(currentOpenRegister.id);
 
       queryClient.invalidateQueries({ queryKey: ['cash_registers'] });

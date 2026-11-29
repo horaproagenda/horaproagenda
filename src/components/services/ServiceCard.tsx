@@ -41,19 +41,8 @@ export function ServiceCard({ service, onEdit, onDelete }: ServiceCardProps) {
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      const { error } = await supabase
-        .from('services')
-        .delete()
-        .eq('id', service.id);
-
-      if (error) {
-        if (error.message?.includes('violates foreign key constraint')) {
-          toast.error('Não é possível excluir: serviço possui agendamentos vinculados.');
-        } else {
-          throw error;
-        }
-        return;
-      }
+      const { error } = await (supabase as any).rpc('delete_service_full', { _service_id: service.id });
+      if (error) throw error;
 
       toast.success('Serviço excluído com sucesso!');
       onDelete?.();

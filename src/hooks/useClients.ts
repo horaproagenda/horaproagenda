@@ -1,3 +1,4 @@
+import { triggerStorageCleanup } from '@/lib/bulkDelete';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Client } from '@/types';
@@ -42,6 +43,7 @@ export function useClients() {
   const forceDeleteClient = useMutation({
     mutationFn: async (clientId: string) => {
       const { error } = await supabase.rpc('force_delete_client' as any, { _client_id: clientId });
+      if (!error) triggerStorageCleanup();
       if (error) throw error;
     },
     onSuccess: (_data, clientId) => {

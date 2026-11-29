@@ -6,6 +6,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { useListPosition } from '@/hooks/useListPosition';
 import { ResumePositionBanner } from '@/components/shared/ResumePositionBanner';
 import { ServiceCard } from '@/components/services/ServiceCard';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
+import { BulkItemCheckbox, BulkSelectToggle } from '@/components/BulkSelectControls';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
+import { useAuth } from '@/contexts/AuthContext';
 import { NewServiceDialog } from '@/components/services/NewServiceDialog';
 import { NewPackageDialog } from '@/components/services/NewPackageDialog';
 import { ServiceDetailDialog } from '@/components/services/ServiceDetailDialog';
@@ -70,9 +74,10 @@ interface ServicesGridProps {
   onSelect: (s: Service) => void;
   onEdit: (s: Service) => void;
   onDelete: () => void;
+  selection?: { active: boolean; isSelected: (id: string) => boolean; toggle: (id: string) => void };
 }
 
-const ServicesGrid: React.FC<ServicesGridProps> = ({ items, onSelect, onEdit, onDelete }) => {
+const ServicesGrid: React.FC<ServicesGridProps> = ({ items, onSelect, onEdit, onDelete, selection }) => {
   const { visibleItems, hasMore, sentinelRef } = useInfiniteList(items);
   return (
     <>
@@ -81,9 +86,10 @@ const ServicesGrid: React.FC<ServicesGridProps> = ({ items, onSelect, onEdit, on
           <div
             key={service.id}
             style={{ animationDelay: `${index * 30}ms` }}
-            className="animate-fade-in cursor-pointer h-full"
-            onClick={() => onSelect(service)}
+            className="animate-fade-in cursor-pointer h-full relative"
+            onClick={() => selection?.active ? selection.toggle(service.id) : onSelect(service)}
           >
+            {selection?.active && <div className="absolute right-1 bottom-1 z-10 rounded-md bg-background/90"><BulkItemCheckbox checked={selection.isSelected(service.id)} onToggle={() => selection.toggle(service.id)} label={service.name} /></div>}
             <ServiceCard service={service} onEdit={onEdit} onDelete={onDelete} />
           </div>
         ))}
@@ -283,6 +289,11 @@ const Servicos: React.FC = () => {
   });
   const standardServices = visibleServices.filter(s => !isKitServiceItem(s));
   const kitServices = visibleServices.filter(isKitServiceItem);
+  const { hasRole: hasRoleForBulk } = useAuth();
+  const [selecting, setSelecting] = useState(false);
+  const selection = useBulkSelection(visibleServices.map(s => s.id));
+  const selectedServiceItems = visibleServices.filter(s => selection.isSelected(s.id)).map(s => ({ id: s.id, name: s.name }));
+  const gridSelection = { active: selecting, isSelected: selection.isSelected, toggle: selection.toggle };
 
   const filteredPackages = useMemo(() => {
     const result = packages.filter(pkg => {
@@ -680,6 +691,12 @@ const Servicos: React.FC = () => {
             )}
           </div>
 
+          {hasRoleForBulk('admin') && <div className="flex justify-end">
+            <BulkSelectToggle active={selecting} onActiveChange={v => { setSelecting(v); if (!v) selection.clear(); }} allSelected={selection.allSelected} onToggleAll={selection.toggleAll} total={visibleServices.length} />
+          </div>}
+          {selecting && <BulkDeleteBar entity="service" noun="serviços" items={selectedServiceItems} onClear={selection.clear} onDone={() => refetch()}
+            removed={['Serviço, preços, comissões, vínculos de produtos e serviços disponíveis não usados']}
+            preserved={['Serviços com atendimentos ou vendas não são apagados e aparecem no resumo']} />}
           {/* Services Grid */}
           <div>
             {isLoading ? (
@@ -700,6 +717,7 @@ const Servicos: React.FC = () => {
                       onSelect={setSelectedService}
                       onEdit={setSelectedService}
                       onDelete={refetch}
+                      selection={gridSelection}
                     />
                   </section>
                 )}
@@ -715,6 +733,7 @@ const Servicos: React.FC = () => {
                       onSelect={setSelectedService}
                       onEdit={setSelectedService}
                       onDelete={refetch}
+                      selection={gridSelection}
                     />
                   </section>
                 )}

@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import type { BoletoInstallment } from '@/hooks/useBoletoInstallments';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -585,6 +586,22 @@ export function FormasPagamento() {
                 </Button>
               </div>
             )}
+
+            <BulkDeleteBar noun="parcelas de boleto" onClear={() => setSelectedBoletoIds([])}
+              items={selectedBoletoIds.map(id => {
+                const b: any = allBoletoInstallments.find(x => x.id === id);
+                return { id, name: `${b?.payer_snapshot?.name ?? 'Boleto'} — parcela ${b?.installment_number ?? '?'}/${b?.total_installments ?? '?'}` };
+              })}
+              removed={['Parcela, lançamento financeiro ligado e registro do boleto']}
+              preserved={['Parcelas já pagas e as demais parcelas do carnê, com valores redistribuídos']}
+              customDelete={async ids => {
+                const result = { deleted: [] as string[], blocked: [] as Array<{ id: string; reason: string }> };
+                for (const id of ids) {
+                  try { await deleteInstallment.mutateAsync(id); result.deleted.push(id); }
+                  catch (e) { result.blocked.push({ id, reason: e instanceof Error ? e.message : 'erro' }); }
+                }
+                return result;
+              }} />
 
             <Separator />
 

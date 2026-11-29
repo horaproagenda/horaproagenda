@@ -13,6 +13,9 @@ import { VisibilitySelect, useRecordVisibility } from '@/components/shared/Visib
 import { DEFAULT_RECORD_VISIBILITY } from '@/lib/permissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
+import { BulkItemCheckbox, BulkSelectToggle } from '@/components/BulkSelectControls';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { CurrencyInput } from '@/components/ui/currency-input';
@@ -455,6 +458,10 @@ export default function Produtos() {
       </AppLayout>
     );
   }
+
+  const [selecting, setSelecting] = useState(false);
+  const selection = useBulkSelection(filteredProducts.map(p => p.id));
+  const selectedProductItems = filteredProducts.filter(p => selection.isSelected(p.id)).map(p => ({ id: p.id, name: p.name }));
 
   return (
     <AppLayout title="Produtos" subtitle="Gerenciamento de produtos e estoque">
@@ -913,6 +920,12 @@ export default function Produtos() {
           </Card>
         )}
 
+        {canDelete && <div className="flex justify-end">
+          <BulkSelectToggle active={selecting} onActiveChange={v => { setSelecting(v); if (!v) selection.clear(); }} allSelected={selection.allSelected} onToggleAll={selection.toggleAll} total={filteredProducts.length} />
+        </div>}
+        {selecting && <BulkDeleteBar entity="product" noun="produtos" items={selectedProductItems} onClear={selection.clear}
+          removed={['Produto, compras, ciclos de uso, consumo e vínculos com serviços e pacotes']}
+          preserved={['Atendimentos e vendas passadas, com o nome do produto guardado']} />}
         {/* Products Table */}
         <Card className="card-hover">
           <CardContent className="p-0">
@@ -920,6 +933,7 @@ export default function Produtos() {
               <Table className="text-[11px]">
                 <TableHeader>
                   <TableRow className="h-7">
+                    {selecting && <TableHead className="h-7 w-12" />}
                     <TableHead className="h-7 py-1 text-[10px]">Produto</TableHead>
                     <TableHead className="h-7 py-1 text-[10px]">Estoque</TableHead>
                     <TableHead className="h-7 py-1 text-[10px]">Status</TableHead>
@@ -949,6 +963,7 @@ export default function Produtos() {
                           )}
                           onClick={() => { setSelectedProduct(product); setDetailDialogOpen(true); }}
                         >
+                          {selecting && <TableCell className="py-0"><BulkItemCheckbox checked={selection.isSelected(product.id)} onToggle={() => selection.toggle(product.id)} label={product.name} /></TableCell>}
                           <TableCell className="py-1">
                             <div>
                               <p className="font-medium text-[11px] leading-tight">{product.name}{product.usage_scope === 'general' && <Badge variant="outline" className="ml-1 text-[8px] px-1 py-0 h-3.5 leading-none font-normal">Uso geral</Badge>}</p>

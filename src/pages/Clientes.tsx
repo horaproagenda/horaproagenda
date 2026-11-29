@@ -7,6 +7,9 @@ import { HelpTip } from '@/components/shared/HelpTip';
 import { Search, Users, Loader2, UserCheck, UserX, Upload, Download, Plus, LayoutGrid, List, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, UserPlus, Link2 } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ClientCard } from '@/components/clients/ClientCard';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
+import { BulkItemCheckbox, BulkSelectToggle } from '@/components/BulkSelectControls';
+import { useBulkSelection } from '@/hooks/useBulkSelection';
 import { NewClientDialog } from '@/components/clients/NewClientDialog';
 import { GenerateRegistrationLinkDialog } from '@/components/clients/GenerateRegistrationLinkDialog';
 import { BulkImportClientsDialog } from '@/components/clients/BulkImportClientsDialog';
@@ -322,6 +325,11 @@ const Clientes = () => {
     setCurrentPage(1);
   };
 
+  const [selecting, setSelecting] = useState(false);
+  const selection = useBulkSelection(filteredAndSortedClients.map(c => c.id));
+  const canBulkDelete = hasRole('admin');
+  const selectedClientItems = filteredAndSortedClients.filter(c => selection.isSelected(c.id)).map(c => ({ id: c.id, name: c.name }));
+
   return (
     <AppLayout 
       title="Clientes" 
@@ -457,6 +465,12 @@ const Clientes = () => {
         </div>
 
         {/* Clients View */}
+        {canBulkDelete && <div className="mb-3 flex justify-end">
+          <BulkSelectToggle active={selecting} onActiveChange={v => { setSelecting(v); if (!v) selection.clear(); }} allSelected={selection.allSelected} onToggleAll={selection.toggleAll} total={filteredAndSortedClients.length} />
+        </div>}
+        {selecting && <BulkDeleteBar entity="client" noun="clientes" items={selectedClientItems} onClear={selection.clear}
+          removed={['Cadastro, agendamentos, pacotes, vendas, pagamentos, fichas, fotos e documentos de cada cliente']}
+          preserved={['Dados de outros clientes e cadastros compartilhados']} />}
         <div>
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
@@ -480,7 +494,10 @@ const Clientes = () => {
                         })
                       }
                     >
-                      <ClientCard client={client} />
+                      <div className="relative">
+                        {selecting && <div className="absolute right-1 top-1 z-10 rounded-md bg-background/90"><BulkItemCheckbox checked={selection.isSelected(client.id)} onToggle={() => selection.toggle(client.id)} label={client.name} /></div>}
+                        <ClientCard client={client} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -490,6 +507,7 @@ const Clientes = () => {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/30">
+                        {selecting && <TableHead className="w-12" />}
                         <TableHead 
                           className="text-xs font-medium cursor-pointer hover:bg-muted/50 transition-colors"
                           onClick={() => handleSort('name')}
@@ -537,6 +555,7 @@ const Clientes = () => {
                           }}
                           style={{ animationDelay: `${index * 20}ms` }}
                         >
+                          {selecting && <TableCell className="py-0"><BulkItemCheckbox checked={selection.isSelected(client.id)} onToggle={() => selection.toggle(client.id)} label={client.name} /></TableCell>}
                           <TableCell className="text-sm font-medium py-2">
                             {client.name}
                           </TableCell>

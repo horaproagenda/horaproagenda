@@ -50,11 +50,8 @@ export function removeDeletedClientFromCache(queryClient: QueryClient, clientId:
   invalidateAfterPurge(queryClient);
 }
 
-/** Checa cada resposta do caminho legado; não substitui uma transação no banco. */
+/** Caixa fechado, movimentos e entradas apagados numa única transação no banco. */
 export async function deleteCashRegisterDefinitively(registerId: string) {
-  const tx = await supabase.from('cash_transactions').delete().eq('cash_register_id', registerId);
-  if (tx.error) throw tx.error;
-  const reg = await supabase.from('cash_registers').delete().eq('id', registerId).select('id');
-  if (reg.error) throw reg.error;
-  if (!reg.data || reg.data.length === 0) throw new Error('Caixa não encontrado ou sem permissão para excluir');
+  const { error } = await (supabase as any).rpc('delete_cash_register_full', { _register_id: registerId });
+  if (error) throw error;
 }

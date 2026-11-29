@@ -3,6 +3,8 @@ export interface DeletionConfirmation {
   removed: readonly string[];
   preserved?: readonly string[];
   details?: readonly string[];
+  /** Palavra que precisa ser digitada antes de liberar o botão (exclusões grandes). */
+  requireTyping?: string;
 }
 
 interface PendingDeletion extends DeletionConfirmation {

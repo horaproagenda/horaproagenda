@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import { format, parseISO, isAfter, addDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BulkDeleteBar } from '@/components/BulkDeleteBar';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { CurrencyInput } from '@/components/ui/currency-input';
@@ -784,6 +785,10 @@ export function ContasAPagar() {
           </div>
         )}
 
+        {batchMode && <BulkDeleteBar entity="financial_entry" noun="contas" onClear={() => setSelectedEntryIds(new Set())}
+          items={selectedEntries.map(e => ({ id: e.id, name: e.description || 'Conta sem nome' }))}
+          removed={['Conta selecionada e parcelas filhas ligadas a ela']}
+          preserved={['Contas já pagas e as demais contas da lista']} />}
         {/* Celular: cartões com o nome da conta sempre visível */}
         <div className="space-y-2 pb-24 md:hidden">
           {filteredPayables.length === 0 ? (

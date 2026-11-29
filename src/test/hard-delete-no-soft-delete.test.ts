@@ -24,3 +24,23 @@ describe('exclusão definitiva', () => {
     expect(src).toMatch(/delete_product_safe/);
   });
 });
+
+// Pendente até o banco aceitar a nova exclusão definitiva do consumo manual.
+const PENDING_DELETE_MUTATIONS = ['src/hooks/useProductDailyConsumption.ts:deleteConsumption'];
+
+describe('mutações de apagar', () => {
+  it('nenhuma mutação delete* apenas atualiza ou cancela o registro', () => {
+    const offenders: string[] = [];
+    for (const f of files('src')) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/const (delete\w*) = useMutation\(\{([\s\S]{0,700}?)onSuccess/g)) {
+        const body = m[2];
+        if (/\.update\(\{[^}]*(is_active|status|cancelled_at|deleted_at)/.test(body) || /rpc\(['"]cancel_/.test(body)) {
+          const key = `${f}:${m[1]}`;
+          if (!PENDING_DELETE_MUTATIONS.includes(key)) offenders.push(key);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

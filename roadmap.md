@@ -99,3 +99,4 @@
 - Publicar `process-storage-cleanup` (já chama `purge_orphan_rows`).
 - Criar `delete_manual_product_consumption(_id)` (já redigida; remove registro e devolve estoque) e trocar `deleteConsumption` em `useProductDailyConsumption.ts` para ela; depois tirar a exceção do teste.
 - Apagar os 32 arquivos sem dono (23 fotos, 9 documentos) — autorizado pela usuária em 29/11/2026.
+- Exclusão por falta de pagamento: aplicar a migração (colunas `purge_postponed_until`, `purge_warnings_sent`), publicar `purge-unpaid-accounts` e `asaas-webhook`, agendar cron diário às 4h de Brasília (07:00 UTC) com `x-cron-secret`, e criar no painel do administrador a lista da fila com o botão "Adiar 30 dias".

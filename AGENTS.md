@@ -36,3 +36,4 @@
 - Shared deletion cleanup checks Storage/delete responses and invalidates dependent queries; account-wide file deletion must await a server-authorized durable cleanup job, because deleting the client first invalidates client-based Storage permissions.
 
 - Daily orphan cleanup runs purge_orphan_rows() from process-storage-cleanup (service_role only), so leftovers of deleted items never accumulate.
+- Unpaid accounts are purged by purge-unpaid-accounts (daily cron, CRON_SECRET) 90 days after suspension using the pure rule in _shared/unpaidPurge.ts; it re-reads status and checks payments before deleting.

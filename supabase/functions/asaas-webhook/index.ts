@@ -385,7 +385,7 @@ serve(async (req) => {
         ownerUserId,
         "payment_failed",
         "Pagamento não confirmado",
-        `A cobrança${amountLabel ? ` de ${amountLabel}` : ""} não foi confirmada. Você tem ${GRACE_DAYS} dias corridos de tolerância (até ${formatDateBR(graceEnd)}) para atualizar o cartão. Depois disso, o acesso da conta será suspenso — sem perda de dados.`,
+        `A cobrança${amountLabel ? ` de ${amountLabel}` : ""} não foi confirmada. Você tem ${GRACE_DAYS} dias corridos de tolerância (até ${formatDateBR(graceEnd)}) para atualizar o cartão. Depois disso, o acesso da conta será suspenso. Se a conta continuar sem pagamento por 90 dias após a suspensão, todos os dados serão apagados definitivamente.`,
         { payment_id: payment.id, value: payment.value, grace_ends_at: graceEnd.toISOString() },
       );
       void sendStatusEmail(

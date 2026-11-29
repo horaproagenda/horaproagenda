@@ -97,3 +97,5 @@
 - Aplicar migração: `purge_audit_for_deleted` sem SQL dinâmico (falha de segurança) + `purge_orphan_rows()` (só service_role).
 - Apagar os 96 produtos desativados via `bulk_delete_items('product', ids)` e contar o que sobrou.
 - Publicar `process-storage-cleanup` (já chama `purge_orphan_rows`).
+- Criar `delete_manual_product_consumption(_id)` (já redigida; remove registro e devolve estoque) e trocar `deleteConsumption` em `useProductDailyConsumption.ts` para ela; depois tirar a exceção do teste.
+- Apagar os 32 arquivos sem dono (23 fotos, 9 documentos) — autorizado pela usuária em 29/11/2026.

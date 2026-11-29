@@ -5,20 +5,29 @@ import { processStorageCleanup } from "../_shared/storageCleanup.ts";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+function publicKeyRole(token: string, url: string): string | null {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return url.includes(String(payload.ref)) ? String(payload.role) : null;
+  } catch { return null; }
+}
+
 // Só processa a fila preenchida pelo banco ao apagar registros; nenhum caminho vem do chamador.
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const auth = req.headers.get("Authorization") ?? "";
-  const apikey = req.headers.get("apikey") ?? "";
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const isCron = !!anonKey && apikey === anonKey && !auth;
-  if (!isCron) {
-    if (!auth.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
-    const userClient = createClient(url, anonKey, { global: { headers: { Authorization: auth } } });
-    const { data, error } = await userClient.auth.getClaims(auth.replace("Bearer ", ""));
+  // Exige um token assinado pelo projeto (sessão do usuário ou chave pública do agendamento diário).
+  const auth = req.headers.get("Authorization") ?? "";
+  if (!auth.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
+  const token = auth.replace("Bearer ", "");
+  // A chave pública não dá acesso a dados: a função só esvazia a fila criada pelo banco.
+  const isPublicKey = token === anonKey || token === (Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "-") || publicKeyRole(token, url) === "anon";
+  if (!isPublicKey) {
+    const verifier = createClient(url, anonKey);
+    const { data, error } = await verifier.auth.getClaims(token);
     if (error || !data?.claims?.sub) return json({ error: "Unauthorized" }, 401);
   }
   try {

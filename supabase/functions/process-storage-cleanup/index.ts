@@ -32,7 +32,10 @@ Deno.serve(async (req) => {
   }
   try {
     const admin = createClient(url, serviceKey);
-    return json(await processStorageCleanup(admin));
+    const files = await processStorageCleanup(admin);
+    // Remove sobras de itens já apagados (vínculos órfãos, fila antiga concluída).
+    const { data: orphans, error: orphanError } = await admin.rpc("purge_orphan_rows");
+    return json({ ...files, orphans: orphanError ? { error: orphanError.message } : orphans });
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "Falha na limpeza" }, 500);
   }

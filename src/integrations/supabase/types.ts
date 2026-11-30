@@ -2708,6 +2708,27 @@ export type Database = {
         }
         Relationships: []
       }
+      documents: {
+        Row: {
+          content: string
+          embedding: string | null
+          id: number
+          title: string
+        }
+        Insert: {
+          content: string
+          embedding?: string | null
+          id?: never
+          title: string
+        }
+        Update: {
+          content?: string
+          embedding?: string | null
+          id?: never
+          title?: string
+        }
+        Relationships: []
+      }
       email_verification_ip_log: {
         Row: {
           created_at: string
@@ -7350,6 +7371,10 @@ export type Database = {
       delete_product_purchase: { Args: { p_id: string }; Returns: Json }
       delete_product_safe: { Args: { p_id: string }; Returns: Json }
       delete_service_full: { Args: { _service_id: string }; Returns: Json }
+      embedding_input: {
+        Args: { doc: Database["public"]["Tables"]["documents"]["Row"] }
+        Returns: string
+      }
       enforce_temp_password_column_privileges: {
         Args: never
         Returns: undefined

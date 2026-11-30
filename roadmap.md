@@ -11,7 +11,6 @@
 - [ ] Boletos: exclusão ainda roda parcela a parcela pelo aplicativo (redistribuição de valores) — mover para o banco
 - [ ] Aplicar exclusão de consumo manual, etapas de kit e auditoria correspondente — Supabase indisponível
 - [x] Fila de limpeza de arquivos de clientes/contas com revisão diária (29/11/2026)
-- [ ] 32 arquivos antigos sem dono (23 fotos, 9 documentos) — aguardando confirmação da usuária para apagar
 - [ ] Testar exclusões autenticadas com dados descartáveis e sincronização entre aparelhos — exige banco de teste disponível
 - [x] Corrigir respostas ignoradas, atalhos da agenda, exclusão de boletos avulsos e chaves de cache
 - [x] Adicionar regressões de respostas, arquivos e atualização das listas; suíte completa com 1.087 testes passou antes do teste adicional de cache
@@ -94,9 +93,4 @@
 - [x] Corrigido pacote de Túlio Rodrigues Mendonça (2.200 / 400 / 1.800)
 
 ## Pendente (banco indisponível em 29/11/2026)
-- Aplicar migração: `purge_audit_for_deleted` sem SQL dinâmico (falha de segurança) + `purge_orphan_rows()` (só service_role).
-- Apagar os 96 produtos desativados via `bulk_delete_items('product', ids)` e contar o que sobrou.
-- Publicar `process-storage-cleanup` (já chama `purge_orphan_rows`).
-- Criar `delete_manual_product_consumption(_id)` (já redigida; remove registro e devolve estoque) e trocar `deleteConsumption` em `useProductDailyConsumption.ts` para ela; depois tirar a exceção do teste.
-- Apagar os 32 arquivos sem dono (23 fotos, 9 documentos) — autorizado pela usuária em 29/11/2026.
-- Exclusão por falta de pagamento: aplicar a migração (colunas `purge_postponed_until`, `purge_warnings_sent`), publicar `purge-unpaid-accounts` e `asaas-webhook`, agendar cron diário às 4h de Brasília (07:00 UTC) com `x-cron-secret`, e criar no painel do administrador a lista da fila com o botão "Adiar 30 dias".
+- Painel do administrador: lista das contas na fila de exclusão por falta de pagamento, com botão "Adiar 30 dias" (campo `purge_postponed_until` já existe).

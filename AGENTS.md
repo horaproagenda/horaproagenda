@@ -37,3 +37,4 @@
 
 - Daily orphan cleanup runs purge_orphan_rows() from process-storage-cleanup (service_role only), so leftovers of deleted items never accumulate.
 - Unpaid accounts are purged by purge-unpaid-accounts (daily cron, CRON_SECRET) 90 days after suspension using the pure rule in _shared/unpaidPurge.ts; it re-reads status and checks payments before deleting.
+- Activity logs are not kept: access_logs/audit_logs/audit_log inserts are discarded by BEFORE INSERT triggers and no code reads or writes them (owner decision to save storage); operational ledgers (package_audit_logs, boleto_audit_log, payments_audit, product_usage_events) stay.

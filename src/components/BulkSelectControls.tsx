@@ -20,7 +20,7 @@ export function BulkSelectToggle({ active, onActiveChange, allSelected, onToggle
 
 /** Caixa de seleção que não abre o item ao ser clicada. */
 export function BulkItemCheckbox({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
-  return <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center" onClick={e => { e.stopPropagation(); e.preventDefault(); onToggle(); }} onClickCapture={e => e.stopPropagation()}>
+  return <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center" onClick={e => { e.stopPropagation(); e.preventDefault(); onToggle(); }}>
     <Checkbox checked={checked} aria-label={`Selecionar ${label}`} />
   </span>;
 }

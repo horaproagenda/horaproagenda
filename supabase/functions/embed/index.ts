@@ -17,6 +17,16 @@ const jobSchema = z.object({
   embeddingColumn: z.string().regex(/^[a-z_][a-z0-9_]*$/),
 });
 const QUEUE = 'embedding_jobs';
+// Somente estas combinações tabela → função de texto podem ser processadas.
+const ALLOWED: Record<string, string> = {
+  clients: 'embedding_input_client',
+  services: 'embedding_input_service',
+  package_templates: 'embedding_input_package_template',
+  products: 'embedding_input_product',
+  client_consultation_notes: 'embedding_input_consultation_note',
+  client_documents: 'embedding_input_client_document',
+  documents: 'embedding_input',
+};
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('expected POST', { status: 405 });
@@ -26,6 +36,7 @@ Deno.serve(async (req) => {
   const completed: unknown[] = []; const failed: unknown[] = [];
   for (const job of parsed.data) { // sequencial: uma conexão, um job por vez
     try {
+      if (job.schema !== 'public' || ALLOWED[job.table] !== job.contentFunction || job.embeddingColumn !== 'embedding') throw new Error('job not allowed');
       const [row] = await sql`select ${sql(job.contentFunction)}(t) as content from ${sql(job.schema)}.${sql(job.table)} t where id = ${job.id}`;
       if (!row) throw new Error('row not found');
       if (typeof row.content !== 'string') throw new Error('invalid content');

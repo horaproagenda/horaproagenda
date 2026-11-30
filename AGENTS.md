@@ -39,4 +39,4 @@
 - Unpaid accounts are purged by purge-unpaid-accounts (daily cron, CRON_SECRET) 90 days after suspension using the pure rule in _shared/unpaidPurge.ts; it re-reads status and checks payments before deleting.
 - Activity logs are not kept: access_logs/audit_logs/audit_log inserts are discarded by BEFORE INSERT triggers and no code reads or writes them (owner decision to save storage); operational ledgers (package_audit_logs, boleto_audit_log, payments_audit, product_usage_events) stay.
 
-- Embeddings: util.process_embeddings uses batch_size 3 / max_requests 1, cron every 30s, exact search (no HNSW) under 5k rows, and the embed function uses one postgres connection (max: 1); keeps the free-tier database within RAM and connection limits.
+- Embeddings: util.process_embeddings uses batch_size 3 / max_requests 1, cron every 30s, IVFFlat lists=1 (no HNSW) on clients, services, package_templates, products, client_consultation_notes, client_documents, and the embed function uses one postgres connection (max: 1); keeps the free-tier database within RAM and connection limits.

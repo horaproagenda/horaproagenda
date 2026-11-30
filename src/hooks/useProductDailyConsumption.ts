@@ -99,15 +99,14 @@ export function useProductDailyConsumption(productId?: string) {
 
   const deleteConsumption = useMutation({
     mutationFn: async (input: { id: string; reason: string }) => {
-      const { data, error } = await supabase.rpc('cancel_manual_product_consumption', {
-        _id: input.id, _reason: input.reason,
-      });
+      // Exclusão definitiva: remove o registro e devolve a quantidade ao estoque.
+      const { data, error } = await (supabase as any).rpc('delete_manual_product_consumption', { _id: input.id });
       if (error) throw error;
       return data;
     },
     onSuccess: () => {
       void invalidate();
-      toast.success('Consumo cancelado e estoque restaurado!');
+      toast.success('Consumo apagado e estoque restaurado!');
     },
     onError: (error: any) => {
       toast.error('Erro ao remover consumo: ' + error.message);

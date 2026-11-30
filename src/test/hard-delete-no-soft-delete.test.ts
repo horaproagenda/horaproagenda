@@ -26,7 +26,7 @@ describe('exclusão definitiva', () => {
 });
 
 // Pendente até o banco aceitar a nova exclusão definitiva do consumo manual.
-const PENDING_DELETE_MUTATIONS = ['src/hooks/useProductDailyConsumption.ts:deleteConsumption'];
+const PENDING_DELETE_MUTATIONS: string[] = [];
 
 describe('mutações de apagar', () => {
   it('nenhuma mutação delete* apenas atualiza ou cancela o registro', () => {

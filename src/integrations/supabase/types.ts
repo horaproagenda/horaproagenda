@@ -145,6 +145,8 @@ export type Database = {
           owner_user_id: string
           payment_provider: string
           plan_tier: number | null
+          purge_postponed_until: string | null
+          purge_warnings_sent: Json
           reactivated_at: string | null
           seat_limit: number
           status: string
@@ -176,6 +178,8 @@ export type Database = {
           owner_user_id: string
           payment_provider?: string
           plan_tier?: number | null
+          purge_postponed_until?: string | null
+          purge_warnings_sent?: Json
           reactivated_at?: string | null
           seat_limit?: number
           status?: string
@@ -207,6 +211,8 @@ export type Database = {
           owner_user_id?: string
           payment_provider?: string
           plan_tier?: number | null
+          purge_postponed_until?: string | null
+          purge_warnings_sent?: Json
           reactivated_at?: string | null
           seat_limit?: number
           status?: string
@@ -7368,6 +7374,10 @@ export type Database = {
         Args: { p_appointment_id: string; p_reason?: string; p_scope: string }
         Returns: Json
       }
+      delete_manual_product_consumption: {
+        Args: { _id: string }
+        Returns: Json
+      }
       delete_product_purchase: { Args: { p_id: string }; Returns: Json }
       delete_product_safe: { Args: { p_id: string }; Returns: Json }
       delete_service_full: { Args: { _service_id: string }; Returns: Json }
@@ -7467,6 +7477,8 @@ export type Database = {
           owner_user_id: string
           payment_provider: string
           plan_tier: number | null
+          purge_postponed_until: string | null
+          purge_warnings_sent: Json
           reactivated_at: string | null
           seat_limit: number
           status: string
@@ -7798,6 +7810,7 @@ export type Database = {
         Args: { _account_owner_id?: string; _client_id?: string }
         Returns: Json
       }
+      purge_orphan_rows: { Args: never; Returns: Json }
       purge_single_sale_cascade: { Args: { _sale_id: string }; Returns: Json }
       realtime_topic_suffix_uuid: { Args: { _topic: string }; Returns: string }
       rebuild_package_appointments: {

@@ -10,6 +10,7 @@ import { ManageProfessionalsDialog } from '@/components/services/ManageProfessio
 import { useProfessionals } from '@/hooks/useProfessionals';
 import { AssinaturaSection } from '@/components/admin/AssinaturaSection';
 import { AsaasPlansPanel } from '@/components/admin/AsaasPlansPanel';
+import { UnpaidPurgeQueuePanel } from '@/components/admin/UnpaidPurgeQueuePanel';
 
 // Registros de acesso foram removidos do aplicativo a pedido da proprietária (não sobrecarregar o banco).
 export default function AdminPanel() {
@@ -72,7 +73,8 @@ export default function AdminPanel() {
           </TabsContent>
 
           {hasRole('super_admin') && (
-            <TabsContent value="asaas-planos" className="mt-4">
+            <TabsContent value="asaas-planos" className="mt-4 space-y-4">
+              <UnpaidPurgeQueuePanel />
               <AsaasPlansPanel />
             </TabsContent>
           )}

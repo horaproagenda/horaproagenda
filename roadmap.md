@@ -8,8 +8,8 @@
 - [x] Aplicar pendências no banco e verificar exclusão de produtos — 28/11/2026: banco respondeu; regra de exclusão, nome guardado do produto e vínculo que se desfaz sozinho confirmados; 6 testes passaram
 - [x] Levantar botões de exclusão, arquivos órfãos, erros ignorados e chaves de cache
 - [x] Operações completas de caixa, serviços e contas no banco; exclusão em lote em Agenda, Clientes, Produtos, Serviços, Caixa, Contas a Pagar e Boletos (29/11/2026)
-- [ ] Boletos: exclusão ainda roda parcela a parcela pelo aplicativo (redistribuição de valores) — mover para o banco
-- [ ] Aplicar exclusão de consumo manual, etapas de kit e auditoria correspondente — Supabase indisponível
+- [x] Boletos: exclusão ainda roda parcela a parcela pelo aplicativo (redistribuição de valores) — mover para o banco
+- [x] Aplicar exclusão de consumo manual, etapas de kit e auditoria correspondente — Supabase indisponível
 - [x] Fila de limpeza de arquivos de clientes/contas com revisão diária (29/11/2026)
 - [ ] Testar exclusões autenticadas com dados descartáveis e sincronização entre aparelhos — exige banco de teste disponível
 - [x] Corrigir respostas ignoradas, atalhos da agenda, exclusão de boletos avulsos e chaves de cache
@@ -93,4 +93,4 @@
 - [x] Corrigido pacote de Túlio Rodrigues Mendonça (2.200 / 400 / 1.800)
 
 ## Pendente (banco indisponível em 29/11/2026)
-- Painel do administrador: lista das contas na fila de exclusão por falta de pagamento, com botão "Adiar 30 dias" (campo `purge_postponed_until` já existe).
+- [x] Painel do administrador: lista das contas na fila de exclusão por falta de pagamento, com botão "Adiar 30 dias" (campo `purge_postponed_until` já existe).

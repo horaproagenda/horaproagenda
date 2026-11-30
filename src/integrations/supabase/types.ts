@@ -7354,6 +7354,7 @@ export type Database = {
         Args: { _appointment_id: string }
         Returns: Json
       }
+      delete_boleto_installment_full: { Args: { _id: string }; Returns: Json }
       delete_cash_register_full: {
         Args: { _register_id: string }
         Returns: Json
@@ -7730,6 +7731,16 @@ export type Database = {
           status: string
         }[]
       }
+      list_unpaid_purge_queue: {
+        Args: never
+        Returns: {
+          blocked_at: string
+          email: string
+          owner_user_id: string
+          purge_at: string
+          status: string
+        }[]
+      }
       log_access: {
         Args: {
           p_action: string
@@ -7755,6 +7766,7 @@ export type Database = {
       my_professional_id: { Args: never; Returns: string }
       perm: { Args: { _action: string; _module: string }; Returns: boolean }
       perm_scope: { Args: { _module: string }; Returns: string }
+      postpone_unpaid_purge: { Args: { _owner: string }; Returns: string }
       preview_package_appointment_cascade: {
         Args: { _appointment_id: string; _new_start: string }
         Returns: Json

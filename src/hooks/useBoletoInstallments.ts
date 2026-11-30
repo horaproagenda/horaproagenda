@@ -429,12 +429,10 @@ export function useAllBoletoInstallments() {
         notes: `Parcela ${current?.installment_number}/${current?.total_installments} excluída permanentemente`,
       });
 
-      const { error } = await supabase.from('boleto_installments').delete().eq('id', id);
+      const { error } = await (supabase.rpc as any)('delete_boleto_installment_full', { _id: id });
       if (error) throw error;
-      await removeBoletoInstallmentFinancialEntry(id);
 
       if (current?.sale_id) {
-        await redistributeActiveBoletoInstallments(current.sale_id);
         await syncBoletoPackageAvailability(current.sale_id);
       }
     },

@@ -38,12 +38,7 @@ async function revoke(ownerId: string, reason: string, meta: Record<string, unkn
     .from("account_subscriptions")
     .update({ status: "canceled", current_period_end: new Date().toISOString() })
     .eq("owner_user_id", ownerId);
-  await supabase.from("audit_log").insert({
-    action: "access_revoked_integrity_scan",
-    table_name: "account_subscriptions",
-    record_id: ownerId,
-    new_data: { reason, ...meta },
-  });
+  // Registro de auditoria removido (logs não são mais guardados).
   log("Revoked", { ownerId, reason });
 }
 

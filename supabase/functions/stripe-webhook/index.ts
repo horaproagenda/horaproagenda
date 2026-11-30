@@ -575,12 +575,7 @@ async function revokeAccessForPaymentEvent(event: Stripe.Event) {
     }
     log('Access revoked (chargeback/refund)', { ownerId, reason, eventId: event.id });
 
-    await supabase.from('audit_log').insert({
-      action: 'access_revoked_payment_dispute',
-      table_name: 'account_subscriptions',
-      record_id: ownerId,
-      new_data: { reason, stripe_event_id: event.id, customer_id: customerId },
-    }).then(({ error: e }) => { if (e) log('audit insert failed', { e: e.message }); });
+    // Registro de auditoria removido (logs não são mais guardados).
 
     await sendAccountEmail(
       ownerId,

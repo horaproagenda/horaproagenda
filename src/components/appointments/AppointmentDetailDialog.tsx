@@ -281,12 +281,8 @@ export function AppointmentDetailDialog({
       if (!appointment?.id) return [] as AppointmentHistoryEvent[];
 
       const [auditResult, financialResult, cashResult, creditResult] = await Promise.all([
-        supabase
-          .from('audit_logs')
-          .select('id, action, created_at, old_data, new_data, user_email')
-          .eq('table_name', 'appointments')
-          .eq('record_id', appointment.id)
-          .order('created_at', { ascending: false }),
+        // Histórico de alterações não é mais guardado; a linha do tempo usa só os lançamentos.
+        Promise.resolve({ data: [] as any[], error: null }),
         supabase
           .from('financial_entries')
           .select('id, created_at, type, description, amount, status, paid_date, notes')

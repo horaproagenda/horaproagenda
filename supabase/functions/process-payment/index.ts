@@ -965,22 +965,7 @@ serve(async (req) => {
 
 
     // Log audit entry for payment processing
-    await supabase.from('audit_logs').insert({
-      action: 'payment_processed',
-      table_name: 'appointments',
-      record_id: body.appointment_id,
-      user_id: userId,
-      new_data: {
-        amount_paid: accumulatedAmountPaid,
-        payment_status: resolvedPaymentStatus,
-        payment_methods: accumulatedPaymentMethods,
-        used_client_credit: body.used_client_credit || 0,
-        discount_amount: discountAmount,
-        additional_items_total: additionalItemsTotal,
-        additional_items_count: additionalItems.length,
-        user_roles: roles,
-      },
-    });
+    // Registro de auditoria removido (logs não são mais guardados).
 
     return new Response(
       JSON.stringify({ 

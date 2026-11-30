@@ -185,13 +185,7 @@ async function logAudit(
   details: Record<string, unknown>,
 ) {
   try {
-    await admin.from("audit_log").insert({
-      user_id: actorId,
-      action,
-      entity_type: "account_subscriptions",
-      entity_id: targetUserId,
-      details,
-    });
+    // Registro de auditoria removido (logs não são mais guardados).
   } catch (_e) {
     // Don't fail the action because of audit logging
   }

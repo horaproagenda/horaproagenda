@@ -204,15 +204,7 @@ serve(async (req) => {
 
 
     // Log the notification
-    await supabase.from('audit_logs').insert({
-      action: 'stock_alert_notification',
-      table_name: 'products',
-      new_data: {
-        alerts: alertsArr.map(a => ({ product_id: a.product_id, product_name: a.product_name, alert_type: a.alert_type })),
-        whatsapp_sent: results.whatsapp_sent,
-        whatsapp_error: results.whatsapp_error,
-      },
-    });
+    // Registro de auditoria removido (logs não são mais guardados).
 
     return new Response(
       JSON.stringify({ success: true, ...results }),

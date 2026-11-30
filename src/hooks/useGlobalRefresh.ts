@@ -86,7 +86,6 @@ const ALL_QUERY_KEYS = [
   'waitlist',
   
   // Audit
-  'audit_logs',
 ];
 
 /**

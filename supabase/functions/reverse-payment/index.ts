@@ -201,20 +201,7 @@ serve(async (req) => {
       await supabase.from('service_packages').update({ payment_methods: [] }).eq('id', packageId);
     }
 
-    await supabase.from('audit_logs').insert({
-      user_id: userId,
-      action: 'reverse_payment',
-      table_name: 'appointments',
-      record_id: appointment.id,
-      new_data: {
-        requested_id: body.appointment_id,
-        appointment_ids: appointmentIds,
-        reversed_amount: appointment.amount_paid,
-        refunded_credit: usedClientCredit,
-        removed_client_credit: creditToRemove,
-        package_id: packageId,
-      },
-    });
+    // Registro de auditoria removido (logs não são mais guardados).
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -205,20 +205,7 @@ serve(async (req) => {
     }, { onConflict: 'professional_id' });
 
     // 5. Audit log
-    const { data: adminUser } = await supaAdmin.auth.admin.getUserById(callerId);
-    await supaAdmin.from('audit_logs').insert({
-      table_name: 'professionals',
-      record_id: profId,
-      action: professional_id ? 'ADMIN_UPDATE_PROFESSIONAL' : 'ADMIN_CREATE_PROFESSIONAL',
-      new_data: {
-        email, full_name, professional_id: profId, target_user_id: userId,
-        require_password_change: !!require_password_change,
-        password_stored: !!store_temp_password,
-      },
-      user_id: callerId,
-      user_email: adminUser?.user?.email ?? null,
-      ip_address: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? null,
-    });
+    // Registro de auditoria removido (logs não são mais guardados).
 
     return new Response(JSON.stringify({ success: true, user_id: userId, professional_id: profId }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

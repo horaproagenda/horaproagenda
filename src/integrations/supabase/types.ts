@@ -1842,6 +1842,7 @@ export type Database = {
           client_id: string
           created_at: string
           created_by: string | null
+          embedding: string | null
           id: string
           owner_professional_id: string | null
           raw_notes: string
@@ -1855,6 +1856,7 @@ export type Database = {
           client_id: string
           created_at?: string
           created_by?: string | null
+          embedding?: string | null
           id?: string
           owner_professional_id?: string | null
           raw_notes?: string
@@ -1868,6 +1870,7 @@ export type Database = {
           client_id?: string
           created_at?: string
           created_by?: string | null
+          embedding?: string | null
           id?: string
           owner_professional_id?: string | null
           raw_notes?: string
@@ -1962,6 +1965,7 @@ export type Database = {
           content: string | null
           created_at: string
           description: string | null
+          embedding: string | null
           file_path: string | null
           file_url: string | null
           filled_variables: Json | null
@@ -1981,6 +1985,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           description?: string | null
+          embedding?: string | null
           file_path?: string | null
           file_url?: string | null
           filled_variables?: Json | null
@@ -2000,6 +2005,7 @@ export type Database = {
           content?: string | null
           created_at?: string
           description?: string | null
+          embedding?: string | null
           file_path?: string | null
           file_url?: string | null
           filled_variables?: Json | null
@@ -2189,6 +2195,7 @@ export type Database = {
           created_at: string
           credit_balance: number
           email: string | null
+          embedding: string | null
           id: string
           is_active: boolean
           name: string
@@ -2219,6 +2226,7 @@ export type Database = {
           created_at?: string
           credit_balance?: number
           email?: string | null
+          embedding?: string | null
           id?: string
           is_active?: boolean
           name: string
@@ -2249,6 +2257,7 @@ export type Database = {
           created_at?: string
           credit_balance?: number
           email?: string | null
+          embedding?: string | null
           id?: string
           is_active?: boolean
           name?: string
@@ -3747,6 +3756,7 @@ export type Database = {
           created_at: string
           description: string | null
           duration: number
+          embedding: string | null
           equipment: string[] | null
           id: string
           interval_days: number | null
@@ -3769,6 +3779,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           duration?: number
+          embedding?: string | null
           equipment?: string[] | null
           id?: string
           interval_days?: number | null
@@ -3791,6 +3802,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           duration?: number
+          embedding?: string | null
           equipment?: string[] | null
           id?: string
           interval_days?: number | null
@@ -4625,6 +4637,7 @@ export type Database = {
           cycle_quantity: number | null
           cycle_unit: string | null
           description: string | null
+          embedding: string | null
           expected_duration_days: number | null
           expiry_date: string | null
           finished_at: string | null
@@ -4660,6 +4673,7 @@ export type Database = {
           cycle_quantity?: number | null
           cycle_unit?: string | null
           description?: string | null
+          embedding?: string | null
           expected_duration_days?: number | null
           expiry_date?: string | null
           finished_at?: string | null
@@ -4695,6 +4709,7 @@ export type Database = {
           cycle_quantity?: number | null
           cycle_unit?: string | null
           description?: string | null
+          embedding?: string | null
           expected_duration_days?: number | null
           expiry_date?: string | null
           finished_at?: string | null
@@ -5778,6 +5793,7 @@ export type Database = {
           created_at: string
           description: string | null
           duration: number
+          embedding: string | null
           equipment: string[] | null
           id: string
           is_active: boolean
@@ -5799,6 +5815,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           duration?: number
+          embedding?: string | null
           equipment?: string[] | null
           id?: string
           is_active?: boolean
@@ -5820,6 +5837,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           duration?: number
+          embedding?: string | null
           equipment?: string[] | null
           id?: string
           is_active?: boolean
@@ -7279,6 +7297,7 @@ export type Database = {
           content: string | null
           created_at: string
           description: string | null
+          embedding: string | null
           file_path: string | null
           file_url: string | null
           filled_variables: Json | null
@@ -7384,6 +7403,32 @@ export type Database = {
       delete_service_full: { Args: { _service_id: string }; Returns: Json }
       embedding_input: {
         Args: { doc: Database["public"]["Tables"]["documents"]["Row"] }
+        Returns: string
+      }
+      embedding_input_client: {
+        Args: { r: Database["public"]["Tables"]["clients"]["Row"] }
+        Returns: string
+      }
+      embedding_input_client_document: {
+        Args: { r: Database["public"]["Tables"]["client_documents"]["Row"] }
+        Returns: string
+      }
+      embedding_input_consultation_note: {
+        Args: {
+          r: Database["public"]["Tables"]["client_consultation_notes"]["Row"]
+        }
+        Returns: string
+      }
+      embedding_input_package_template: {
+        Args: { r: Database["public"]["Tables"]["package_templates"]["Row"] }
+        Returns: string
+      }
+      embedding_input_product: {
+        Args: { r: Database["public"]["Tables"]["products"]["Row"] }
+        Returns: string
+      }
+      embedding_input_service: {
+        Args: { r: Database["public"]["Tables"]["services"]["Row"] }
         Returns: string
       }
       enforce_temp_password_column_privileges: {

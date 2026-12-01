@@ -8345,6 +8345,21 @@ export type Database = {
         }
         Returns: Json
       }
+      search_hora_pro_ai: {
+        Args: {
+          match_count?: number
+          match_threshold?: number
+          query_embedding: string
+        }
+        Returns: {
+          client_id: string
+          registro_id: string
+          resumo: string
+          similaridade: number
+          tabela: string
+          titulo: string
+        }[]
+      }
       security_check_temp_password_protected: {
         Args: Record<PropertyKey, never>
         Returns: boolean

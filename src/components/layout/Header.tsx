@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NotificationsPanel } from './NotificationsPanel';
+import { SmartSearchDialog } from './SmartSearchDialog';
 import { OfflineStatusBadge } from '@/components/shared/OfflineStatusBadge';
 import { useGlobalRefresh } from '@/hooks/useGlobalRefresh';
 import { useAuth } from '@/contexts/AuthContext';
@@ -124,6 +125,7 @@ export function Header({ title, subtitle, onMenuClick }: HeaderProps) {
 
       <div className="flex items-center gap-1 md:gap-4 shrink-0">
         <OfflineStatusBadge />
+        <SmartSearchDialog />
 
         <Tooltip>
           <TooltipTrigger asChild>

@@ -102,3 +102,6 @@ project_id = "nsgcllrbswodjoadybsj"
 
 [functions.embed]
 verify_jwt = false
+
+[functions.semantic-search]
+verify_jwt = false

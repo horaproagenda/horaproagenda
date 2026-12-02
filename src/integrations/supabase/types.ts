@@ -7146,6 +7146,10 @@ export type Database = {
       }
     }
     Functions: {
+      _assert_professional_admin: {
+        Args: { _professional_id: string }
+        Returns: string
+      }
       _can_manage_product_purchase: {
         Args: {
           _product: Omit<
@@ -7665,8 +7669,8 @@ export type Database = {
       }
       force_delete_client: { Args: { _client_id: string }; Returns: Json }
       force_delete_professional: {
-        Args: { _professional_id: string }
-        Returns: undefined
+        Args: { _mode?: string; _professional_id: string }
+        Returns: Json
       }
       get_account_owner: { Args: { _user_id: string }; Returns: string }
       get_account_owner_for_user: {
@@ -8079,6 +8083,10 @@ export type Database = {
         Returns: boolean
       }
       product_usage_result: { Args: { _id: string }; Returns: Json }
+      professional_deletion_impact: {
+        Args: { _professional_id: string }
+        Returns: Json
+      }
       professional_permission: { Args: { _key: string }; Returns: boolean }
       professional_share_flag: {
         Args: { _module: string; _owner: string }

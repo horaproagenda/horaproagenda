@@ -1,4 +1,6 @@
-import { confirmDeletion } from '@/lib/deletionConfirmation';
+import { DeleteProfessionalDialog } from './DeleteProfessionalDialog';
+import type { ProfessionalDeletionImpact, ProfessionalDeletionMode } from '@/lib/professionalDeletion';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useEstablishment, adaptClinicText } from '@/hooks/useEstablishment';
 import { useNavigate } from 'react-router-dom';
@@ -441,29 +443,35 @@ export function ManageProfessionalsDialog({ children }: ManageProfessionalsDialo
     setShowForm(true);
   };
 
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [deleteImpact, setDeleteImpact] = useState<ProfessionalDeletionImpact | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const queryClient = useQueryClient();
+
   const handleDelete = async (id: string) => {
-    // Check for linked data to warn the user before forcing
-    const [{ count: svcCount }, { count: apptCount }, { count: pkgCount }, { count: finCount }] = await Promise.all([
-      supabase.from('services').select('id', { count: 'exact', head: true }).eq('professional_id', id),
-      supabase.from('appointments').select('id', { count: 'exact', head: true }).eq('professional_id', id),
-      supabase.from('service_packages').select('id', { count: 'exact', head: true }).eq('professional_id', id),
-      supabase.from('financial_entries').select('id', { count: 'exact', head: true }).eq('professional_id', id),
-    ]);
+    setDeleteImpact(null);
+    setDeleteTarget({ id, name: professionals.find(prof => prof.id === id)?.name || 'Profissional selecionado' });
+    const { data, error } = await supabase.rpc('professional_deletion_impact' as any, { _professional_id: id });
+    if (!error) setDeleteImpact(data as unknown as ProfessionalDeletionImpact);
+  };
 
-    if (!await confirmDeletion({
-      itemName: professionals.find(prof => prof.id === id)?.name || 'Profissional selecionado',
-      removed: ['Cadastro do profissional, permissões e vínculos profissionais'],
-      preserved: ['Serviços, agendamentos, pacotes e lançamentos financeiros, desvinculados deste profissional'],
-      details: [`Referências encontradas: ${svcCount ?? 'não disponível'} serviço(s), ${apptCount ?? 'não disponível'} agendamento(s), ${pkgCount ?? 'não disponível'} pacote(s) e ${finCount ?? 'não disponível'} lançamento(s).`],
-    })) return;
-
+  const confirmProfessionalDelete = async (mode: ProfessionalDeletionMode) => {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
     try {
-      const { error } = await supabase.rpc('force_delete_professional' as any, { _professional_id: id });
+      const { data, error } = await supabase.rpc('force_delete_professional' as any, { _professional_id: deleteTarget.id, _mode: mode });
       if (error) throw error;
-      toast.success('Profissional removido!');
+      const kept = (data as any)?.kept_unlinked ?? 0;
+      toast.success(mode === 'purge'
+        ? (kept > 0 ? `Profissional e dados apagados. ${kept} item(ns) com vendas foram mantidos sem profissional.` : 'Profissional e todos os dados ligados foram apagados.')
+        : 'Profissional apagado. Os cadastros foram mantidos sem profissional.');
+      setDeleteTarget(null);
       refetch();
+      queryClient.invalidateQueries();
     } catch (error: any) {
       toast.error('Erro ao remover: ' + (error.message || 'erro desconhecido'));
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -1356,6 +1364,14 @@ export function ManageProfessionalsDialog({ children }: ManageProfessionalsDialo
           )}
         </div>
       </DialogContent>
+      <DeleteProfessionalDialog
+        open={!!deleteTarget}
+        name={deleteTarget?.name ?? ''}
+        impact={deleteImpact}
+        busy={deleteBusy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmProfessionalDelete}
+      />
     </Dialog>
   );
 }

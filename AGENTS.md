@@ -41,3 +41,4 @@
 
 - Embeddings: util.process_embeddings uses batch_size 3 / max_requests 1, cron every 30s, IVFFlat lists=1 (no HNSW) on clients, services, package_templates, products, client_consultation_notes, client_documents, and the embed function uses one postgres connection (max: 1); keeps the free-tier database within RAM and connection limits.
 - Smart search: semantic-search verifies the JWT and calls search_hora_pro_ai (SECURITY INVOKER, authenticated only) with the user token, so RLS alone scopes results; never pass an account id from the browser.
+- Professional deletion uses force_delete_professional(id, mode): 'detach' keeps records unassigned, 'purge' reuses the client/appointment/service cascade RPCs; both are admin- and tenant-checked server-side.

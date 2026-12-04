@@ -21,7 +21,13 @@ interface Props {
   onConfirm: (mode: ProfessionalDeletionMode) => void;
 }
 
-export function DeleteProfessionalDialog({ open, name, impact, busy, onCancel, onConfirm }: Props) {
+export function DeleteProfessionalDialog(props: Props) {
+  // A controlled close does not trigger onOpenChange. Remount the stateful dialog
+  // so a completed deletion can never authorize the next professional.
+  return <DeleteProfessionalDialogState key={props.open ? `open:${props.name}` : 'closed'} {...props} />;
+}
+
+function DeleteProfessionalDialogState({ open, name, impact, busy, onCancel, onConfirm }: Props) {
   const [mode, setMode] = useState<ProfessionalDeletionMode>('detach');
   const [typed, setTyped] = useState('');
   const items = impact ? describeImpact(impact) : [];

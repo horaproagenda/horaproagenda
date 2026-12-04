@@ -109,6 +109,7 @@ Ao corrigir um novo erro: **adicione uma linha nesta tabela e um teste**.
 Nenhuma correção validada pode existir sem teste que a proteja.
 
 - Exclusões de arquivos conferem a linha realmente apagada antes de remover o arquivo; falhas de armazenamento ou caixa nunca contam como sucesso. A paginação da limpeza enumera os arquivos antes de apagá-los para não saltar itens. Testes: `src/lib/__tests__/deletionCleanup.test.ts` e `storagePurge.test.ts`.
+- Exclusão de profissional: cada abertura começa em "Manter os cadastros" e "Apagar tudo" exige digitar `EXCLUIR` novamente, inclusive após fechamento controlado por uma exclusão concluída. Teste: `src/components/services/DeleteProfessionalDialog.test.tsx`.
 
 - Smoke: modelos exigem profissional, snapshots omitidos são normalizados sem ocultar falhas, e Realtime aguarda assinatura autenticada e INSERT do ID exato. Cobertura: `smoke-integrity-helpers.test.ts` e os três testes de fumaça correspondentes.
 

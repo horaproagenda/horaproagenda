@@ -21,6 +21,9 @@ import {
   buildReferenceItems, emptyItem, parseQuantity, validateCompletion, REFERENCE_COPY_FIELD_PREFIXES,
 } from '@/lib/applicationRecords';
 import { applicationLocalInput, applicationDateLabel, isApplicationLocalDate } from '@/lib/applicationDates';
+import { singleActiveOptionId } from '@/lib/singleOptionDefaults';
+import { resolveApplicationProductDetails } from '@/lib/productApplicationDetails';
+import { useRooms } from '@/hooks/useRooms';
 
 const db = supabase as any;
 
@@ -43,6 +46,7 @@ export function ClientApplicationsTab({ clientId, clientName }: { clientId: stri
   const receptionOnly = hasRole('receptionist') && !isAdmin && !hasRole('professional');
   const { professionalId: myProfId } = useCurrentProfessional();
   const { professionals } = useProfessionals();
+  const { rooms } = useRooms();
   const profName = (id: string | null) => (professionals as any[])?.find((p) => p.id === id)?.name ?? '—';
 
   const [search, setSearch] = useState('');
@@ -82,9 +86,13 @@ export function ClientApplicationsTab({ clientId, clientName }: { clientId: stri
     return hay.includes(q);
   }), [records, search, statusFilter, profFilter, professionals]);
 
-  const startNew = () => setEditing(newEditorState(myProfId ?? null));
+  const defaultProfessionalId = myProfId ?? (singleActiveOptionId(professionals) || null);
+  const defaultRoomName = singleActiveOptionId(rooms)
+    ? rooms.find((room) => room.is_active !== false)?.name ?? ''
+    : '';
+  const startNew = () => setEditing(newEditorState(defaultProfessionalId, defaultRoomName));
   const startFromReference = (r: RecordRow) => {
-    const st = newEditorState(myProfId ?? null);
+    const st = newEditorState(defaultProfessionalId, defaultRoomName);
     st.procedure_template_id = r.procedure_template_id;
     st.procedure_name = r.procedure_name;
     st.templateFields = r.template_snapshot?.fields ?? [];
@@ -193,9 +201,9 @@ interface EditorState {
   templateFields: TemplateField[]; templateVersion: number; performed_at: string; room: string; reason: string; follow_up_date: string;
   based_on_id: string | null; status: string; items: ApplicationItemDraft[]; values: Record<string, string>;
 }
-const newEditorState = (prof: string | null): EditorState => ({
+const newEditorState = (prof: string | null, room = ''): EditorState => ({
   id: crypto.randomUUID(), appointment_id: null, professional_id: prof, procedure_template_id: null, procedure_name: '', templateFields: [], templateVersion: 1,
-  performed_at: applicationLocalInput(new Date().toISOString()), room: '', reason: '', follow_up_date: '', based_on_id: null, status: 'draft',
+  performed_at: applicationLocalInput(new Date().toISOString()), room, reason: '', follow_up_date: '', based_on_id: null, status: 'draft',
   items: [emptyItem()], values: {},
 });
 
@@ -238,7 +246,19 @@ function EditorSheet({ state, setState, clientId, templates, professionals, isAd
   const { data: products = [] } = useQuery({
     queryKey: ['application_products'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('products').select('id, name, brand, unit').eq('is_active', true).order('name');
+      const { data, error } = await supabase.from('products').select('id, name, brand, unit, expiry_date').eq('is_active', true).order('name');
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const { data: productPurchases = [] } = useQuery({
+    queryKey: ['application_product_purchases'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('product_purchases')
+        .select('product_id, manufacturer, lot_number, expiry_date, purchase_date, created_at')
+        .order('purchase_date', { ascending: false })
+        .order('created_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -380,7 +400,9 @@ function EditorSheet({ state, setState, clientId, templates, professionals, isAd
                   <div className="space-y-1 sm:col-span-2"><Label className="text-xs">Produto do cadastro</Label>
                     <Select value={it.product_id ?? undefined} onValueChange={(v) => {
                       const p: any = products.find((x: any) => x.id === v);
-                      setItem(idx, { product_id: v, product_name_snapshot: p?.name ?? '', manufacturer_snapshot: p?.brand ?? '', unit: p?.unit && UNIT_OPTIONS.includes(p.unit) ? p.unit : it.unit });
+                      if (!p) return;
+                      const details = resolveApplicationProductDetails(p, productPurchases);
+                      setItem(idx, { ...details, unit: details.unit && UNIT_OPTIONS.includes(details.unit as any) ? details.unit : it.unit });
                     }}>
                       <SelectTrigger><SelectValue placeholder="Selecione ou digite abaixo" /></SelectTrigger>
                       <SelectContent>{products.map((p: any) => <SelectItem key={p.id} value={p.id}>{p.name}{p.brand ? ` — ${p.brand}` : ''}</SelectItem>)}</SelectContent>

@@ -98,6 +98,9 @@ export interface ProductPurchase {
   total_price: number;
   supplier: string | null;
   purchase_date: string;
+  manufacturer?: string | null;
+  lot_number?: string | null;
+  expiry_date?: string | null;
   /** Forma de pagamento usada para pagar a compra (opcional). */
   payment_method_id?: string | null;
   payment_method?: string | null;
@@ -295,6 +298,8 @@ export function useProductPurchases(productId?: string) {
         p_payment_method: purchase.payment_method ?? null,
         p_notes: purchase.notes ?? null,
         p_skip_cash_transaction: purchase.skip_cash_transaction ?? false,
+        p_manufacturer: purchase.manufacturer ?? null,
+        p_lot_number: purchase.lot_number ?? null,
       });
 
       if (error) throw error;

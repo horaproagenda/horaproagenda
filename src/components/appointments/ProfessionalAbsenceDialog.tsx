@@ -41,6 +41,7 @@ import { Professional } from '@/types';
 import { useCurrentProfessional } from '@/hooks/useCurrentProfessional';
 import { useProfessionalAbsences, ProfessionalAbsence } from '@/hooks/useProfessionalAbsences';
 import { useAppointments } from '@/hooks/useAppointments';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { toast } from 'sonner';
 
 interface ProfessionalAbsenceDialogProps {
@@ -151,11 +152,7 @@ export function ProfessionalAbsenceDialog({
     }
   }, [open, lockedToOwn, ownProfessionalId, editingAbsence]);
 
-  const activeProfessionals = professionals
-    .filter(p => p.is_active)
-    .filter(p => !lockedToOwn || p.id === ownProfessionalId);
-
-  // Generate dates based on recurrence settings
+  const activeProfessionals = professionalsýmica based on recurrence settings
   const generateRecurringDates = (): Date[] => {
     if (!isRecurring || !repeatUntil) return [new Date(date + 'T12:00:00')];
 

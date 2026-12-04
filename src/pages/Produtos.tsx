@@ -184,6 +184,8 @@ const createEmptyPurchaseForm = () => ({
   purchase_date: format(new Date(), 'yyyy-MM-dd'),
   expiry_date: '',
   payment_method_id: '',
+  manufacturer: '',
+  lot_number: '',
   skip_cash_transaction: false,
 });
 
@@ -374,6 +376,8 @@ export default function Produtos() {
         supplier_id: purchaseForm.supplier_id || null,
         purchase_date: purchaseForm.purchase_date,
         expiry_date: purchaseForm.expiry_date || null,
+        manufacturer: purchaseForm.manufacturer.trim() || null,
+        lot_number: purchaseForm.lot_number.trim() || null,
         payment_method_id: purchaseForm.payment_method_id || null,
         payment_method: purchasePaymentMethods.find(m => m.id === purchaseForm.payment_method_id)?.name || null,
         started_using_at: null,
@@ -445,6 +449,7 @@ export default function Produtos() {
       product_id: productId,
       supplier: supplier?.name || product?.supplier || '',
       supplier_id: supplier?.id || product?.supplier_id || '',
+      manufacturer: product?.brand || '',
     }));
   };
 
@@ -685,6 +690,16 @@ export default function Produtos() {
                       <div>
                         <Label className="text-xs">Data da Compra</Label>
                         <SafeDateInput value={purchaseForm.purchase_date} onCommit={(v) => setPurchaseForm({ ...purchaseForm, purchase_date: v ?? format(new Date(), 'yyyy-MM-dd') })} className="h-7 text-xs" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <Label className="text-xs">Fabricante</Label>
+                        <Input value={purchaseForm.manufacturer} onChange={(e) => setPurchaseForm({ ...purchaseForm, manufacturer: e.target.value })} placeholder="Fabricante do produto" className="h-7 text-xs" />
+                      </div>
+                      <div>
+                        <Label className="text-xs">Lote</Label>
+                        <Input value={purchaseForm.lot_number} onChange={(e) => setPurchaseForm({ ...purchaseForm, lot_number: e.target.value })} placeholder="Número do lote" className="h-7 text-xs" />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

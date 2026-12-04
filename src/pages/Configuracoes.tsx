@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEstablishment } from '@/hooks/useEstablishment';
 import { Building2, Check, Trash2, Mail, Phone, ShieldCheck, Loader2, Pencil, X } from 'lucide-react';
 import { AppLayout } from '@/components/layout/AppLayout';
@@ -39,7 +40,21 @@ import { useAuth } from '@/contexts/AuthContext';
  */
 const Configuracoes = () => {
   const { hasRole, user, profile } = useAuth();
+  const queryClient = useQueryClient();
   const isAdmin = hasRole('admin');
+  const { data: ownProfessional } = useQuery({
+    queryKey: ['settings-own-professional-contact', user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('professionals')
+        .select('id, email, phone')
+        .eq('user_id', user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const { settings, updateSettings } = useBusinessSettings();
 
 
@@ -95,9 +110,9 @@ const Configuracoes = () => {
   }, [settings, profile?.full_name, clinicInitialized]);
 
   useEffect(() => {
-    setAccountEmail(user?.email || '');
-    setAccountPhone((profile as any)?.phone || '');
-  }, [user?.email, profile]);
+    setAccountEmail(ownProfessional?.email || user?.email || '');
+    setAccountPhone(ownProfessional?.phone || (profile as any)?.phone || '');
+  }, [ownProfessional, user?.email, profile]);
 
   const handleSaveClinic = async () => {
     try {
@@ -188,9 +203,22 @@ const Configuracoes = () => {
     const ok = await verifyCode(changeType, changeNewValue.trim(), changeCode);
     if (ok) {
       setChangeOpen(false);
+      const nextValue = changeType === 'email' ? changeNewValue.trim().toLowerCase() : changeNewValue.trim();
+      if (ownProfessional?.id) {
+        const { error } = await supabase
+          .from('professionals')
+          .update(changeType === 'email' ? { email: nextValue } : { phone: nextValue })
+          .eq('id', ownProfessional.id);
+        if (error) {
+          toast.error('Contato de acesso alterado, mas não foi possível sincronizar o cadastro profissional.');
+        } else {
+          await queryClient.invalidateQueries({ queryKey: ['settings-own-professional-contact', user?.id] });
+          await queryClient.invalidateQueries({ queryKey: ['professionals'] });
+        }
+      }
       // Atualiza estado local imediatamente
-      if (changeType === 'email') setAccountEmail(changeNewValue.trim().toLowerCase());
-      else setAccountPhone(changeNewValue.trim());
+      if (changeType === 'email') setAccountEmail(nextValue);
+      else setAccountPhone(nextValue);
     }
   };
 

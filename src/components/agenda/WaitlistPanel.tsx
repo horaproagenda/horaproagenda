@@ -5,6 +5,7 @@ import { useWaitlist, WaitlistEntry } from '@/hooks/useWaitlist';
 import { useClients } from '@/hooks/useClients';
 import { useServices } from '@/hooks/useServices';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,7 @@ export function WaitlistPanel({ onScheduleFromWaitlist }: WaitlistPanelProps) {
   const activeClients = clients.filter(c => c.is_active);
   const activeServices = services.filter(s => s.is_active);
   const activeProfessionals = professionals.filter(p => p.is_active);
+  useAutoSelectSingleOption(activeProfessionals, selectedProfessionalId, setSelectedProfessionalId, dialogOpen);
 
   const handleAddToWaitlist = async () => {
     const client = clients.find(c => c.id === selectedClientId);

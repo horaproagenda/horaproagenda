@@ -28,6 +28,7 @@ import { useDocumentTemplates } from '@/hooks/useDocumentTemplates';
 import { useCurrentProfessional } from '@/hooks/useCurrentProfessional';
 import { useAuth } from '@/contexts/AuthContext';
 import { WhatsappPreviewDialog } from '@/components/shared/WhatsappPreviewDialog';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 
 interface Props {
   open: boolean;
@@ -59,6 +60,13 @@ export function GenerateRegistrationLinkDialog({ open, onOpenChange }: Props) {
       setSelectedProfessionalId(professionalId);
     }
   }, [open, isProfessional, professionalId]);
+
+  useAutoSelectSingleOption(
+    activeProfessionals,
+    selectedProfessionalId,
+    setSelectedProfessionalId,
+    open && !isProfessional,
+  );
 
   const toggleTemplate = (id: string) => {
     setSelectedTemplateIds((prev) => (prev.includes(id) ? prev.filter((t) => t !== id) : [...prev, id]));

@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useProfessionals } from '@/hooks/useProfessionals';
+import { useProfessionals } from '@/useAutoSelectSingleOption';
 import {
   Table,
   TableBody,

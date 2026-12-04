@@ -1,5 +1,11 @@
 # Roadmap
 
+## Preenchimento automático — contatos, recursos e produtos
+- [ ] Configurações usa e-mail e celular do profissional vinculado ao login
+- [ ] Formulários preenchem profissional/sala quando há uma única opção ativa, sem sobrescrever escolhas
+- [ ] Nova Compra grava fabricante/lote/validade e a ficha usa a compra mais recente
+- [ ] Executar testes de regressão e verificar os fluxos principais
+
 ## Confirmações antes da exclusão
 - [x] Revisar ações de exclusão e mostrar item, dependências removidas e informações preservadas
 - [x] Validar cancelamento e confirmação em celular e computador com operação simulada, sem excluir registros reais; 1.092 testes locais passaram

@@ -43,6 +43,7 @@ import { DEFAULT_RECORD_VISIBILITY } from '@/lib/permissions';
 import { useCurrentProfessional } from '@/hooks/useCurrentProfessional';
 import { useProfessionals } from '@/hooks/useProfessionals';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 
 const REFERRAL_SOURCES = [
   'Instagram',
@@ -149,6 +150,13 @@ export function NewClientDialog({ onClientCreated, children, open: openProp, onO
   const watchedCpf = useWatch({ control: form.control, name: 'cpf' });
   const watchedCnpj = useWatch({ control: form.control, name: 'cnpj' });
   const personType = useWatch({ control: form.control, name: 'person_type' });
+  const watchedProfessionalId = useWatch({ control: form.control, name: 'assigned_professional_id' });
+  useAutoSelectSingleOption(
+    activeProfessionals,
+    watchedProfessionalId,
+    (id) => form.setValue('assigned_professional_id', id),
+    open && isAdminOrReceptionist,
+  );
 
   const duplicatesByName = useMemo(() => {
     if (!watchedName || watchedName.length < 3) return [];

@@ -38,6 +38,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { DocumentPrefillSnapshot } from '@/lib/documentTemplateFields';
 import { WhatsappPreviewDialog } from '@/components/shared/WhatsappPreviewDialog';
 import { parseBrazilianCurrency, formatCurrency } from '@/lib/utils';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 
 const formatBRL = (n: number | string | null | undefined): string => {
   const v = typeof n === 'number' ? n : parseBrazilianCurrency(n);
@@ -95,6 +96,7 @@ export function GenerateLinkDialog({ open, onOpenChange, template, preSelectedCl
   const selectedClient = activeClients.find(c => c.id === selectedClientId)
     || (preSelectedClient?.id === selectedClientId ? preSelectedClient : undefined);
   const selectedProfessional = activeProfessionals.find(p => p.id === selectedProfessionalId);
+  useAutoSelectSingleOption(activeProfessionals, selectedProfessionalId, setSelectedProfessionalId, open);
 
   // When opened from a client profile, the client is locked.
   const isClientLocked = !!preSelectedClientId;

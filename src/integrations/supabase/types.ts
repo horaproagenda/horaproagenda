@@ -4435,8 +4435,11 @@ export type Database = {
           cycle_quantity: number | null
           cycle_unit: string | null
           duration_days: number | null
+          expiry_date: string | null
           finished_at: string | null
           id: string
+          lot_number: string | null
+          manufacturer: string | null
           notes: string | null
           owner_professional_id: string | null
           payment_method: string | null
@@ -4463,8 +4466,11 @@ export type Database = {
           cycle_quantity?: number | null
           cycle_unit?: string | null
           duration_days?: never
+          expiry_date?: string | null
           finished_at?: string | null
           id?: string
+          lot_number?: string | null
+          manufacturer?: string | null
           notes?: string | null
           owner_professional_id?: string | null
           payment_method?: string | null
@@ -4490,8 +4496,11 @@ export type Database = {
           cycle_quantity?: number | null
           cycle_unit?: string | null
           duration_days?: never
+          expiry_date?: string | null
           finished_at?: string | null
           id?: string
+          lot_number?: string | null
+          manufacturer?: string | null
           notes?: string | null
           owner_professional_id?: string | null
           payment_method?: string | null
@@ -8162,6 +8171,8 @@ export type Database = {
       register_product_purchase: {
         Args: {
           p_expiry_date?: string
+          p_lot_number?: string
+          p_manufacturer?: string
           p_notes?: string
           p_payment_method?: string
           p_payment_method_id?: string

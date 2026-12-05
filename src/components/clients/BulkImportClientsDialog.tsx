@@ -24,7 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useProfessionals } from '@/useAutoSelectSingleOption';
+import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import {
   Table,
   TableBody,
@@ -80,6 +81,7 @@ export function BulkImportClientsDialog({ onImported, children }: BulkImportClie
     () => professionals.filter((p) => p.is_active),
     [professionals],
   );
+  useAutoSelectSingleOption(activeProfessionals, defaultProfessionalId, setDefaultProfessionalId, open);
 
   const professionalByName = useMemo(() => {
     const map = new Map<string, string>();

@@ -96,6 +96,8 @@ Legenda de cobertura:
 | 46 | Formulários em 1 coluna no celular (`sm:grid-cols-2/3` apenas acima de 640px) | `unit` `responsive-layout-invariants.test.ts` |
 | 47 | Nova ficha acompanha a área realmente visível, preserva preenchimento após teclado e mantém último campo/ações alcançáveis | `unit` `ClientApplicationsTab.test.tsx` + `e2e` `application-payables-layout.spec.ts` (dados isolados); Safari real pendente |
 | 48 | A Pagar tem dimensões estáveis no notebook e ações inteiras, inclusive com lista longa e seleção | `e2e` `application-payables-layout.spec.ts` (dados isolados, sem baixas reais) |
+| 49 | Formulários preenchem profissional/sala apenas quando há uma única opção ativa, sem substituir valores salvos ou escolhas existentes | `unit` `singleOptionDefaults.test.ts` e `useAutoSelectSingleOption.test.tsx` |
+| 50 | Nova Compra guarda fabricante, lote e validade; a ficha usa a compra mais recente e não reutiliza lote antigo ausente na atual | `unit` `productApplicationDetails.test.ts` + RPC `register_product_purchase` |
 
 ## Regra de ouro
 

@@ -115,6 +115,7 @@ import {
 import { resolveAppointmentPackageName, resolveAppointmentStepServiceName } from '@/lib/packageStepLabel';
 import { derivePaymentStatus } from '@/lib/paymentStatus';
 import { useKitAppointments, type KitScope } from '@/hooks/useKitAppointments';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { KitScopeDialog } from './KitScopeDialog';
 
 
@@ -597,6 +598,9 @@ export function AppointmentDetailDialog({
       setEditNotes(appointment.notes || '');
     }
   }, [appointment, isEditing, settings?.timezone]);
+
+  useAutoSelectSingleOption(professionals, editProfessionalId, setEditProfessionalId, open && isEditing, undefined, `${appointment?.id}-${isEditing}`);
+  useAutoSelectSingleOption(rooms, editRoomId, setEditRoomId, open && isEditing, undefined, `${appointment?.id}-${isEditing}`);
 
   // Reset edit mode when dialog closes
   useEffect(() => {

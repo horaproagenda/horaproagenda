@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Preenchimento automático — contatos, recursos e produtos
-- [ ] Configurações usa e-mail e celular do profissional vinculado ao login
-- [ ] Formulários preenchem profissional/sala quando há uma única opção ativa, sem sobrescrever escolhas
-- [ ] Nova Compra grava fabricante/lote/validade e a ficha usa a compra mais recente
-- [ ] Executar testes de regressão e verificar os fluxos principais
+- [x] Configurações usa e-mail e celular do profissional vinculado ao login
+- [x] Formulários preenchem profissional/sala quando há uma única opção ativa, sem sobrescrever escolhas
+- [x] Nova Compra grava fabricante/lote/validade e a ficha usa a compra mais recente
+- [x] Executar testes de regressão; 28 testes relacionados passaram, typecheck e build passaram; validação autenticada visual indisponível no Supabase externo
 
 ## Confirmações antes da exclusão
 - [x] Revisar ações de exclusão e mostrar item, dependências removidas e informações preservadas

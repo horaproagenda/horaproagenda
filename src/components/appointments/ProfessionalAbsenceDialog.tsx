@@ -152,7 +152,17 @@ export function ProfessionalAbsenceDialog({
     }
   }, [open, lockedToOwn, ownProfessionalId, editingAbsence]);
 
-  const activeProfessionals = professionalsýmica based on recurrence settings
+  const activeProfessionals = professionals
+    .filter(p => p.is_active)
+    .filter(p => !lockedToOwn || p.id === ownProfessionalId);
+  useAutoSelectSingleOption(
+    activeProfessionals,
+    professionalId,
+    setProfessionalId,
+    open && !editingAbsence,
+  );
+
+  // Generate dates based on recurrence settings
   const generateRecurringDates = (): Date[] => {
     if (!isRecurring || !repeatUntil) return [new Date(date + 'T12:00:00')];
 

@@ -13,6 +13,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { parseLooseDateToISO } from '@/lib/dateInputPaste';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -63,6 +64,14 @@ export function ClientInfoTab({ client, onUpdate }: ClientInfoTabProps) {
     referral_source: client.referral_source || '',
     assigned_professional_id: client.assigned_professional_id || '',
   });
+  useAutoSelectSingleOption(
+    activeProfessionals,
+    formData.assigned_professional_id,
+    (id) => setFormData((current) => ({ ...current, assigned_professional_id: id })),
+    editing && isAdminOrReceptionist,
+    undefined,
+    `${client.id}-${editing}`,
+  );
 
   useEffect(() => {
     async function fetchEditorName() {

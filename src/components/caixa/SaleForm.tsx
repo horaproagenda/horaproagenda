@@ -24,6 +24,7 @@ import { useServices } from '@/hooks/useServices';
 import { usePackageTemplates } from '@/hooks/usePackageTemplates';
 import { useProducts, Product } from '@/hooks/useProducts';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { usePaymentMethods } from '@/hooks/usePaymentMethods';
 import { useCardBrands } from '@/hooks/useCardBrands';
 import { useBanks } from '@/hooks/useBanks';
@@ -323,6 +324,15 @@ export function SaleForm() {
       }
     }
   }, [selectedItemId, itemType, activeServices, packageTemplates]);
+
+  useAutoSelectSingleOption(
+    professionals,
+    selectedProfessionalId,
+    setSelectedProfessionalId,
+    !!selectedItemId,
+    undefined,
+    selectedItemId,
+  );
 
   const itemTotal = useMemo(() => 
     (selectedItem?.price || 0) * quantity,

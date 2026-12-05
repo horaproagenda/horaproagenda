@@ -44,6 +44,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { PackageTemplate } from '@/types';
 import { useRooms } from '@/hooks/useRooms';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useServices } from '@/hooks/useServices';
 import { SearchableSelect } from '@/components/ui/searchable-select';
@@ -117,6 +118,9 @@ export function PackageTemplateDetailDialog({ pkg, open, onOpenChange, onPackage
       is_active: pkg.is_active,
     },
   });
+
+  useAutoSelectSingleOption(professionals, form.watch('professional_id'), (id) => form.setValue('professional_id', id), open && isEditing && !isSequential, undefined, `${pkg.id}-${isEditing}`);
+  useAutoSelectSingleOption(rooms, form.watch('room_id'), (id) => form.setValue('room_id', id), open && isEditing && !isSequential, undefined, `${pkg.id}-${isEditing}`);
 
   useEffect(() => {
     if (open) {

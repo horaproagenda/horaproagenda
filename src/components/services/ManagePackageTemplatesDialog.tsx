@@ -1,5 +1,6 @@
 import { confirmDeletion } from '@/lib/deletionConfirmation';
 import { useState } from 'react';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -70,6 +71,9 @@ export function ManagePackageTemplatesDialog() {
   const { professionals } = useProfessionals();
   const { rooms } = useRooms();
 
+  const activeProfessionals = professionals.filter((professional) => professional.is_active);
+  const activeRooms = rooms.filter((room) => room.is_active);
+
   const form = useForm<TemplateFormData>({
     resolver: zodResolver(templateSchema),
     defaultValues: {
@@ -83,6 +87,9 @@ export function ManagePackageTemplatesDialog() {
       room_id: '_none',
     },
   });
+
+  useAutoSelectSingleOption(activeProfessionals, form.watch('professional_id'), (id) => form.setValue('professional_id', id), open, undefined, editingTemplate?.id ?? 'new');
+  useAutoSelectSingleOption(activeRooms, form.watch('room_id'), (id) => form.setValue('room_id', id), open, undefined, editingTemplate?.id ?? 'new');
 
   const resetForm = () => {
     form.reset({

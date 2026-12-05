@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Appointment } from '@/types';
 import { useRooms } from '@/hooks/useRooms';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useRecurringAppointments } from '@/hooks/useRecurringAppointments';
@@ -99,6 +100,9 @@ export function EditAppointmentDialog({ appointment, open, onOpenChange }: EditA
       setPreviewConflicts([]);
     }
   }, [appointment, rooms, tz]);
+
+  useAutoSelectSingleOption(professionals, professionalId, setProfessionalId, open, undefined, appointment?.id);
+  useAutoSelectSingleOption(rooms, roomId, setRoomId, open, undefined, appointment?.id);
 
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);

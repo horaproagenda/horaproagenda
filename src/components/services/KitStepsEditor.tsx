@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Plus, X } from 'lucide-react';
+import { withSingleStepResourceDefaults } from '@/lib/singleOptionDefaults';
 import { StepCommissionField, nextStepIntervalLabel } from './StepCommissionField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,13 @@ export function KitStepsEditor({ steps, onChange, professionals, rooms, equipmen
   const update = (idx: number, patch: Partial<KitStep>) =>
     onChange(steps.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   const fixFirst = (arr: KitStep[]) => (arr.length ? [{ ...arr[0], interval_days: 0 }, ...arr.slice(1)] : arr);
+
+  useEffect(() => {
+    const next = withSingleStepResourceDefaults(steps, professionals, rooms);
+    if (next.some((step, index) => step.professional_id !== steps[index]?.professional_id || step.room_id !== steps[index]?.room_id)) {
+      onChange(next);
+    }
+  }, [steps, professionals, rooms, onChange]);
 
   return (
     <div className="space-y-2 rounded-md border p-2">

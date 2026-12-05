@@ -15,6 +15,7 @@ import { renderTemplate } from '@/lib/whatsappLink';
 import { WhatsappPreviewDialog } from '@/components/shared/WhatsappPreviewDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 
 const templateTypes = [
   { value: 'reminder', label: 'Lembrete de Agendamento' },
@@ -80,6 +81,14 @@ export function WhatsappTemplatesSettings() {
   const [whatsappPreviewOpen, setWhatsappPreviewOpen] = useState(false);
   const [whatsappPreviewMessage, setWhatsappPreviewMessage] = useState('');
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
+  useAutoSelectSingleOption(
+    professionals,
+    formData.professional_id,
+    (id) => setFormData((current) => ({ ...current, professional_id: id })),
+    isCreating && isStaff,
+    undefined,
+    isCreating ? 'creating' : 'closed',
+  );
 
   const insertVariable = (variable: string) => {
     const el = messageRef.current;

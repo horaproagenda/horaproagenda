@@ -15,6 +15,7 @@ import { DateInputWithCalendar } from '@/components/ui/date-input-with-calendar'
 import { Appointment, AppointmentStatus } from '@/types';
 import { useRooms } from '@/hooks/useRooms';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { useEquipment } from '@/hooks/useEquipment';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useRecurringAppointments } from '@/hooks/useRecurringAppointments';
@@ -154,6 +155,9 @@ export function EditRecurringAppointmentDialog({ appointment, open, onOpenChange
     setStatus(appointment.status);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, appointment?.id]);
+
+  useAutoSelectSingleOption(professionals, professionalId, setProfessionalId, open, undefined, appointment?.id);
+  useAutoSelectSingleOption(rooms, roomId, setRoomId, open, undefined, appointment?.id);
 
   useEffect(() => {
     if (!open || !appointment) return;

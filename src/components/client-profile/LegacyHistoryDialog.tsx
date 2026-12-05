@@ -29,6 +29,7 @@ import { parseBrazilianCurrency } from '@/lib/utils';
 import { formatDurationClock, parseDurationClock } from '@/lib/duration';
 import { useServices } from '@/hooks/useServices';
 import { useProfessionals } from '@/hooks/useProfessionals';
+import { useAutoSelectSingleOption } from '@/hooks/useAutoSelectSingleOption';
 import { usePaymentMethods } from '@/hooks/usePaymentMethods';
 import { useClientPackages } from '@/hooks/useClientPackages';
 import { usePackageTemplates } from '@/hooks/usePackageTemplates';
@@ -177,6 +178,7 @@ export function LegacyHistoryDialog({ open, onOpenChange, clientId, clientName }
     () => (paymentMethods || []).filter((p: any) => p.is_active !== false).map((p: any) => ({ value: p.id, label: p.name })),
     [paymentMethods]
   );
+  useAutoSelectSingleOption(professionals, professionalId, setProfessionalId, open, undefined, tab);
 
   const selectedService = useMemo(() => services.find((s: any) => s.id === serviceId), [services, serviceId]);
 

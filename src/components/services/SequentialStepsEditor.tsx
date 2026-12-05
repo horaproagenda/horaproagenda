@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Plus, X } from 'lucide-react';
+import { withSingleStepResourceDefaults } from '@/lib/singleOptionDefaults';
 import { StepCommissionField, nextStepIntervalLabel, type StepCommissionType } from './StepCommissionField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -75,6 +77,13 @@ export function SequentialStepsEditor({ steps, onChange, professionals, rooms, e
   const hasRooms = rooms.length > 0;
   const update = (idx: number, patch: Partial<SequentialStepDraft>) =>
     onChange(steps.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
+
+  useEffect(() => {
+    const next = withSingleStepResourceDefaults(steps, professionals, rooms);
+    if (next.some((step, index) => step.professional_id !== steps[index]?.professional_id || step.room_id !== steps[index]?.room_id)) {
+      onChange(next);
+    }
+  }, [steps, professionals, rooms, onChange]);
 
   return (
     <div className="space-y-2 rounded-md border p-2">

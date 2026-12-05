@@ -33,7 +33,13 @@ export function useAutoSelectSingleOption(
       return;
     }
     if (attemptedRef.current) return;
-    attemptedRef.current = true;
-    onChange(optionId);
+    // Aguarda os efeitos que hidratam edições. Se um valor existente acabou de
+    // ser carregado, este temporizador é cancelado na próxima renderização.
+    const timer = setTimeout(() => {
+      if (attemptedRef.current) return;
+      attemptedRef.current = true;
+      onChange(optionId);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [enabled, optionId, value, onChange, emptyValues]);
 }

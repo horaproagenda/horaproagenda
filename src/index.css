@@ -118,11 +118,25 @@ a, button, [role="button"], [role="menuitem"], [role="tab"], [role="option"] {
    ".overflow-* / [role=dialog] / table" definido mais abaixo
    (procure por "SCROLLBAR OVERRIDE — NÃO ALTERAR").
    ============================================================ */
-html, body {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+/* A página inteira (cadastro, login, telas públicas) rola pelo <html>.
+   Esconder essa barra deixava notebooks/tablets sem barra para arrastar,
+   e o fim dos formulários ficava inacessível. Mantém barra fina visível. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.5) transparent;
 }
-html::-webkit-scrollbar,
+html::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+html::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.5);
+  border-radius: 9999px;
+}
+body {
+  scrollbar-width: none;
+}
 body::-webkit-scrollbar {
   width: 0;
   height: 0;
@@ -1144,18 +1158,16 @@ table {
   touch-action: pan-x pan-y;
 }
 
-/* Body permite scroll vertical da página.
-   No mobile, evitar overflow-x para não criar barra horizontal
-   indesejada quando algum filho ultrapassa a largura. */
-html {
-  overflow-x: auto;
-}
-body {
-  overflow-x: hidden;
-}
-@media (min-width: 768px) {
+/* Rolagem da página: quem rola é a própria janela.
+   NUNCA dar overflow auto/hidden ao <html> e ao <body> ao mesmo tempo:
+   isso transformava o body num quadro rolável sem espaço para rolar e,
+   com overscroll-behavior: none, a roda do mouse/trackpad não chegava
+   à janela — no notebook e no tablet os formulários (inclusive o
+   cadastro) não desciam até o fim. No celular só cortamos o excesso
+   horizontal; no notebook a janela mostra a barra horizontal normal. */
+@media (max-width: 767px) {
   body {
-    overflow-x: auto;
+    overflow-x: clip;
   }
 }
 

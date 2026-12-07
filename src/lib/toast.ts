@@ -11,6 +11,9 @@ import { toast as baseToast } from 'sonner-original';
 import { humanizeToastMessage, stripTechnicalNoise } from '@/lib/humanError';
 
 export * from 'sonner-original';
+// Reexportação explícita: o servidor de desenvolvimento não propaga
+// "export *" deste pacote, o que quebrava a abertura do app.
+export { Toaster, useSonner } from 'sonner-original';
 
 type ToastFn = typeof baseToast;
 type ToastArgs = Parameters<ToastFn>;

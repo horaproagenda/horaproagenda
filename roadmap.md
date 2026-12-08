@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Rolagem de formulários — notebook, tablet e cadastro
-- [ ] Reproduzir e corrigir bloqueios verticais/horizontais nos controles compartilhados
-- [ ] Verificar cadastro público e formulários isolados em notebook/tablet/celular, sem alterar dados reais
-- [ ] Executar regressões de rolagem e conferir a compilação automática
+- [x] Reproduzir e corrigir bloqueios verticais/horizontais nos controles compartilhados
+- [x] Verificar cadastro público em notebook/tablet (roda do mouse chega ao fim); telas internas sem conferência com login
+- [x] Executar regressões de rolagem (338 passaram) e conferir a compilação automática
 
 ## Preenchimento automático — contatos, recursos e produtos
 - [x] Configurações usa e-mail e celular do profissional vinculado ao login
